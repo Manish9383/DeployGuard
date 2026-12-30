@@ -2,7 +2,7 @@ import {scanPR} from "./scan"
 import React,{useRef,useState} from "react"
 import {createRoot} from "react-dom/client"
 import {ReactFlow,Background,Controls,Position,MarkerType} from "@xyflow/react"
-import {ShieldCheck,FolderOpen,Network,FlaskConical,Files,GitBranch,ArrowRight,Download,RotateCcw,FileCode2} from "lucide-react"
+import {ShieldCheck,GitPullRequest,Layers,Maximize2,Minimize2,ChevronDown,Activity,Sun,Moon,GitCompareArrows,FolderOpen,Network,FlaskConical,Files,GitBranch,ArrowRight,Download,RotateCcw,FileCode2} from "lucide-react"
 import "@xyflow/react/dist/style.css"
 import "./style.css"
 import "../public/impact.js"
@@ -38,7 +38,23 @@ function Diff({data}:{data:Comparison}){
  </section>
 }
 type Pull = Scan & {ancestor:string,comparison:Comparison,scanned:string,cached?:boolean,sha:string,changed:string[],skipped:string[]}
+function Meter({score}:{score:number}){
+ return <svg className="meter" viewBox="0 0 200 118" aria-hidden="true">
+ {Array.from({length:51},(_,i)=><path key={i} d="M 100 10 V 25" strokeWidth="3.5" strokeLinecap="round" transform={"rotate("+(i*3.6-90)+" 100 100)"} stroke={i<Math.round(score*51/100)?"var(--signal)":"var(--track)"}/>)}
+ </svg>
+}
 function App(){
+ const [day,setDay]=useState(()=>localStorage.getItem("dg-theme")==="day")
+ const [wide,setWide]=useState(false)
+ const [mobile,setMobile]=useState(()=>window.innerWidth<=640)
+ React.useEffect(()=>{
+   const resize=()=>setMobile(window.innerWidth<=640)
+   const esc=(e:KeyboardEvent)=>{if(e.key==="Escape")setWide(false)}
+   window.addEventListener("resize",resize)
+   window.addEventListener("keydown",esc)
+   return ()=>{window.removeEventListener("resize",resize);window.removeEventListener("keydown",esc)}
+ },[])
+
  const [pr,setPr]=useState<Pull|null>(null)
  const [url,setUrl]=useState("https://github.com/sindresorhus/is/pull/217")
  const [busy,setBusy]=useState(false)
@@ -69,13 +85,14 @@ function App(){
  const callers=paths.filter(p=>!test(end(p)))
  const tree=[[file],...paths.slice(0,40)]
  const levels=tree.map(p=>tree.filter(q=>q.length===p.length))
+ const vertical=mobile
  const nodes=tree.map((p,i)=>({
-   id:end(p),position:{x:(p.length-1)*265,y:(levels[i].indexOf(p)-(levels[i].length-1)/2)*108},
-   sourcePosition:Position.Right,targetPosition:Position.Left,
-   className:kind(p),data:{label:<div title={end(p)}><small>{kind(p)}</small><strong>{end(p)}</strong></div>}
+   id:end(p),position:vertical?{x:(levels[i].indexOf(p)-(levels[i].length-1)/2)*210,y:(p.length-1)*188}:{x:(p.length-1)*284,y:(levels[i].indexOf(p)-(levels[i].length-1)/2)*112},
+   sourcePosition:vertical?Position.Bottom:Position.Right,targetPosition:vertical?Position.Top:Position.Left,
+   className:kind(p),data:{label:<div title={end(p)}><small>{test(end(p))?<FlaskConical/>:<FileCode2/>}{kind(p)}</small><strong>{end(p)}</strong></div>}
  }))
  const edges=tree.slice(1).map(p=>({id:end(p),source:p[p.length-2],target:end(p),
-   style:{stroke:colors[kind(p)],strokeWidth:1.8},markerEnd:{type:MarkerType.ArrowClosed,color:colors[kind(p)]}}))
+   style:{stroke:colors[kind(p)],strokeWidth:2.1},markerEnd:{type:MarkerType.ArrowClosed,color:colors[kind(p)]}}))
  function load(s:Scan){
    setPr(null);setScan(s);select(Object.hasOwn(s.graph,"payment.ts")?"payment.ts":Object.keys(s.graph)[0]);setError("")
  }
@@ -91,23 +108,25 @@ function App(){
    link.download="impact.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  function list(label:string,rows:string[][]){
-   return <section><h2>{label}<em>{rows.length}</em></h2>
+   return <section><h2>{rows===tests?<FlaskConical/>:<Layers/>}{label}<em>{rows.length}</em></h2>
    {rows.map(p=><button key={end(p)} title={p.join(" → ")} className={"row "+kind(p)} onClick={()=>select(end(p))}>
    {test(end(p))?<FlaskConical/>:<FileCode2/>}<span>{end(p)}</span><small>{kind(p)}</small><ArrowRight/></button>)}
    {!rows.length&&<p>None found in this scan.</p>}</section>
  }
- return <>
- <header><nav><ShieldCheck/>DeployGuard <i/> <span>Impact analysis</span><div className="grow"/>
- <button disabled={busy} onClick={()=>load(sample)}><RotateCcw/>Sample</button>
- <button disabled={busy} className="primary" onClick={()=>input.current?.click()}><FolderOpen/>Load scan</button>
+ return <div className={day?"app day":"app"}>
+ <header><nav><div className="brand"><ShieldCheck/>DeployGuard</div><div className="grow"/>
+ <button className="ghost" disabled={busy} onClick={()=>load(sample)}><RotateCcw/>Sample</button>
+ <button className="ghost" disabled={busy} onClick={()=>input.current?.click()}><FolderOpen/>Load scan</button>
+ <button className="theme" aria-label={day?"Use dark theme":"Use light theme"} onClick={()=>{localStorage.setItem("dg-theme",day?"night":"day");setDay(!day)}}>{day?<Moon/>:<Sun/>}</button>
  <input hidden type="file" ref={input} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value=""}}/></nav></header>
- <main><div className="bar"><div><div className="crumb"><GitBranch/>{pr?.name??scan.name} / {Object.keys(pr?.graph??scan.graph).length} files</div>
- <h1>Change impact</h1></div><button onClick={download}><Download/>Export report</button></div>
+ <main><div className="bar"><div><h1>Change impact</h1>
+ <div className="crumb"><GitBranch/>{pr?.name??scan.name} · {Object.keys(pr?.graph??scan.graph).length} files
+ {(scan===sample||scan===demo)&&!pr&&<span>Demo project</span>}</div></div>
+ <button onClick={download}><Download/>Export report</button></div>
  <form className="github" onSubmit={e=>{e.preventDefault();inspect()}}>
- <label htmlFor="pr">Public GitHub PR</label>
- <input id="pr" value={url} required disabled={busy} onChange={e=>setUrl(e.target.value)}/>
- <button className="primary" disabled={busy}>{busy?"Scanning…":"Analyze PR"}</button>
- <button type="button" disabled={busy} onClick={()=>load(demo)}>Offline comparison</button>
+ <label htmlFor="pr"><GitPullRequest/><input id="pr" aria-label="Public GitHub pull request URL" value={url} required disabled={busy} onChange={e=>setUrl(e.target.value)}/></label>
+ <button className="primary" disabled={busy}>{busy?"Scanning…":"Analyze PR"}<ArrowRight/></button>
+ <button type="button" disabled={busy} onClick={()=>load(demo)}><GitCompareArrows/>Offline comparison</button>
  </form>
  {pr&&<section className="changes"><div>{pr.cached?"Cached · ":""}{new Date(pr.scanned).toLocaleString()} · Merge base {pr.ancestor.slice(0,10)} → PR head · <code title={pr.sha}>{pr.sha.slice(0,10)}</code> · {pr.changed.length} supported changes · review one at a time</div>
  {pr.changed.map(f=><button key={f} aria-pressed={file===f} onClick={()=>select(f)}>{f}</button>)}
@@ -117,29 +136,35 @@ function App(){
  {only?<p>No supported changed files remain at the head. Only the comparison is available.</p>:<>
  {!!scan.warnings.length&&<details open><summary>Partial results · {scan.warnings.length} warnings</summary>
  {scan.warnings.map((w,i)=><p key={i}>{w.file}:{w.line} {w.reason}</p>)}</details>}
- <div className="stats"><label>{pr?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></label>
- <div><Files/>Affected files<b>{paths.length}</b></div><div><Network/>Production callers<b>{callers.length}</b></div><div><FlaskConical/>Tests to run<b>{tests.length}</b></div></div>
- <section className={"risk "+risk.level}>
- <div className="rating" aria-live="polite">
- <div>Deployment risk · {scope}</div>
- <div><strong data-score>{risk.score}</strong> / 100 <span>{risk.level}</span></div>
- <progress max="100" value={risk.score}/>
- <div>{risk.partial?"Partial scan · ":""}Review priority only · v1</div>
+ <div className="stats">
+ <label><FileCode2/><span>{pr?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></span><ChevronDown/></label>
+ <div><Files/><span>Affected files<b>{paths.length}</b></span></div>
+ <div><Network/><span>Production callers<b>{callers.length}</b></span></div>
+ <div><FlaskConical/><span>Tests to run<b>{tests.length}</b></span></div>
  </div>
- <div className="factors">{risk.factors.map(f=><div key={f.label}><div>{f.label} <b>+{f.points}</b></div><div>{f.detail}</div></div>)}</div>
- <details open><summary>Recommended actions</summary>
- <ul>{risk.actions.map(a=><li key={a}>{a}</li>)}</ul>
- <div>Low 0–24 · Moderate 25–49 · High 50–74 · Critical 75–100. Points are not a failure probability. Sensitive paths use filename keywords. Linked tests do not prove coverage.</div>
- </details>
+ <div className="grid">
+ <section className={wide?"graph wide":"graph"}><h2><Network/>Impact graph
+ <button aria-label={wide?"Close expanded graph":"Expand graph"} aria-expanded={wide} onClick={()=>setWide(!wide)}>{wide?<Minimize2/>:<Maximize2/>}</button></h2>
+ <div className="map"><ReactFlow key={JSON.stringify(tree)+wide+mobile} nodes={nodes} edges={edges} fitView fitViewOptions={{padding:vertical?0.05:0.11,maxZoom:1.15}} nodesDraggable={false} nodesConnectable={false} minZoom={0.04} onNodeClick={(_,n)=>select(n.id)} colorMode="dark">
+ <Background gap={20} color="#354355"/><Controls showInteractive={false} orientation="horizontal"/></ReactFlow></div>
+ <footer>{Object.entries(colors).map(([k,c])=><span key={k}><i style={{background:c}}/>{k}</span>)}</footer>
  </section>
- {pr&&<h2>Focused file · {file}</h2>}
- <div className="grid"><section><h2>Impact graph</h2>
- <div className="map"><ReactFlow key={JSON.stringify(tree)} nodes={nodes} edges={edges} fitView fitViewOptions={{padding:0.14,maxZoom:1.1}} nodesDraggable={false} nodesConnectable={false} minZoom={0.04} onNodeClick={(_,n)=>select(n.id)} colorMode="dark">
- <Background gap={20} color="#364353"/><Controls showInteractive={false}/></ReactFlow></div>
- <footer>{Object.entries(colors).map(([k,c])=><span key={k} style={{color:c}}>● {k}</span>)}</footer>
- </section><aside>{list("Affected modules",callers)}{list("Recommended tests",tests)}</aside></div>
+ <section className={"risk "+risk.level}>
+ <h2><Activity/>Deployment risk</h2>
+ <div className="rating" aria-live="polite"><Meter score={risk.score}/>
+ <div><strong data-score>{risk.score}</strong><span> / 100</span></div>
+ <mark>{risk.level}</mark></div>
+ <div className="scope">{risk.partial?"Partial scan · ":""}{scope}</div>
+ <div className="factors">{risk.factors.map((f,index)=><div key={f.label} title={String(f.detail)}>{f.label}<i><u style={{width:(Number(f.points)*100/[25,15,15,20,15,10][index])+"%"}}/></i><b>+{f.points}</b></div>)}</div>
+ <details><summary>Scoring rules</summary>
+ {risk.factors.map(f=><p key={f.label}>{f.label} · {f.detail}</p>)}
+ <p>Low 0–24 · Moderate 25–49 · High 50–74 · Critical 75–100. Points indicate review priority, not failure probability.</p></details>
+ </section></div>
+ <section className="actions"><h2><ShieldCheck/>Recommended actions</h2>
+ <ul>{risk.actions.map(a=><li key={a}>{a}</li>)}</ul></section>
+ <aside>{list("Affected modules",callers)}{list("Recommended tests",tests)}</aside>
  <p>{paths.length>40?"Graph limited to the first 40 affected files. ":""}Select a node to trace its callers. Arrows show shortest import paths. Test suggestions do not confirm coverage.</p>
  <details><summary>How to load your own scan</summary><p>Run <code>npm run scan -- examples/checkout</code> from DeployGuard with your source folder in place of examples/checkout. Choose Load scan and select scan.json. The file stays in this browser.</p></details>
- </>} </main></>
+ </>} </main></div>
 }
 createRoot(document.getElementById("root")!).render(<App/>)

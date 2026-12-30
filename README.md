@@ -4,6 +4,10 @@
 
 DeployGuard traces JavaScript and TypeScript dependencies, compares revisions and suggests tests for code review. Inspect the graph in the browser or read the [sample Actions report](evidence/review-example.md). Scores are advisory.
 
+![DeployGuard showing payment dependencies and a 40-point review score](evidence/dashboard.png)
+
+Use the sun or moon button to switch themes. Expand the graph to inspect a dependency chain, then press Escape to return. Open Scoring rules for the calculation behind each factor.
+
 ## Quick start
 
 With Node.js 22 and Git installed, run these commands in the repository root.
