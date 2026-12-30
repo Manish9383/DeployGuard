@@ -63,3 +63,11 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 - Sandbox DNS failed. Approved public rate_limit check showed 60 used, 0 remaining and reset epoch 1798616992 (13:19:52 IST). Earlier live checks contributed. No live two-revision success claimed.
 - 6754b5d adds merge-base vs head comparison, offline synthetic example, terminal folder comparison, report export, 10-minute cache, shared blob retrieval and differentiated denial messages. Static diagnostic rules and limitations documented in README. Risk v1 unchanged.
 - npm test 30/30 and npm run build passed with library directive warnings. Edge checks passed offline, including two TS2554 diagnostics, exported comparison, 375px width and simulated quota error preserving results. Identical folder CLI check returned no issues or changes. New local preview port 4176. Live PR comparison pending quota reset. No public deployment.
+
+## 008 · 2026-12-30 · Automate, Review, Test, Document
+
+12:39:33 to 12:42:30 +05:30. User requested step-by-step automated PR review with GitHub Actions and evidence. GPT-6 based Codex, exact model selection, effort and tokens unavailable. Used PowerShell, Git, Node tests, PyYAML, Vite and GitHub documentation. Explained read-only design, local validation and CommonJS gap in chat.
+
+- 5ff63ee adds review workflow, Git revision reader, Markdown summary, JSON artifact, CommonJS literal detection and tests. Reviewer runs from base commit. No API key, PR comment or risk threshold gate.
+- Replayed b8a1ce2 to 60be416 locally with GITHUB_STEP_SUMMARY. Verified revision IDs and score match JSON. [Example summary](review-example.md) covers eight sources, two test suggestions, zero new tracked diagnostics, three unresolved asset imports and 45/100. Literal require detection uncovered five former missing caller links for src/compare.js. Files without linked tests fell from six to four. The 20-point cap kept the score stable.
+- 35/35 tests passed. npm run build passed with library directive warnings. PyYAML checked workflow structure, read permission and trigger. No configured remote, so no hosted run, artifact upload or PR created. Record the first run URL after publication.
