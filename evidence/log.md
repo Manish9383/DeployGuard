@@ -31,3 +31,11 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 - Sandbox registry DNS failed (ENOTFOUND). Approved network retry installed TypeScript 5.9.3 with lifecycle scripts disabled. Reviewed extension fallback and anchored replacement to the filename suffix.
 - node src/cli.js examples/checkout payment.ts returned 5 affected including 2 tests. npm test passed 11/11. Exact graph matched manual baseline. Verified isolated and unknown file handling, syntax and resolution diagnostics, ignored comments and index resolution.
 - CLI only. Browser still uses manual graph. Dynamic loading and aliases unsupported. Hosted CI unverified. Next: connect parsed data to the UI and check it against both sample cases.
+
+## 004 · 2026-12-30 · Build, Test, Document, Automate
+
+12:09:20 to 12:15:23 +05:30. User requested dashboard, step-by-step explanations and evidence. Codex (GPT-6 based, exact selection, effort and tokens unavailable) used PowerShell, npm, TypeScript, Git and Playwright with Edge. Progress covered JSON transfer, graph and browser checks.
+
+- 725bc78 implements web/main.tsx, web/style.css, src/report.js and checks/browser.cjs. React Flow for pan, zoom and focus. Shared traversal with CLI. Build-time sample and local scan import avoid uploading source. Added CI build.
+- Sandbox npm DNS failed. Approved retry installed dependencies. npm run build passed (Vite ignored library use-client directives), npm test passed 11/11. Edge closed on sandbox launch. Approved headless retry of node checks/browser.cjs passed. Checked 6 nodes, 5 affected / 3 production / 2 tests, report download, profile zero state, 375px width, navigation, warnings and invalid scan retention. Fixed PowerShell interpolation error before saving log.
+- Hosted CI, deployment, GitHub integration and large graph usability unverified. See README for caps.
