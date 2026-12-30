@@ -75,3 +75,9 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 ## 009 · 2026-12-30 · Publication preparation
 
 Start 12:45:12 +05:30. User requested GitHub publication and verification via a real PR. Codex used Git, GitHub CLI and PowerShell. Exact effort and token counts unavailable. Initial checks found no remote and no authenticated CLI session. Inspected tracked filenames and scanned all 16 revisions for common credential patterns. No matches. Replaced private author and committer email metadata with GitHub no-reply metadata for publication, preserving timestamps, messages and file trees. Original history retained locally. Updated revision references in the evidence and README.
+
+## 010 · 2026-12-30 · Ship, Automate, Test
+
+GitHub CLI authenticated as Manish9383. First push was rejected for missing workflow scope. After browser authorization, published main and feat/review-callers to [DeployGuard](https://github.com/Manish9383/DeployGuard) and opened [PR #1](https://github.com/Manish9383/DeployGuard/pull/1). No credentials or device codes retained here.
+
+At 12:51 IST verified [first hosted review](https://github.com/Manish9383/DeployGuard/actions/runs/52702066208) and downloaded its artifact. Parsed JSON matched the local report at 19104a7 with score 10, two source changes and one suggested test. [Hosted test failure](https://github.com/Manish9383/DeployGuard/actions/runs/52702066341) exposed automatic discovery of checkout.test.ts and refund.test.ts under examples. Those are parser inputs, not executable suite files. Restricted npm test to test/*.test.js and test/*.test.mjs. Main passed 35 tests locally.
