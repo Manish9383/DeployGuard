@@ -1,3 +1,4 @@
+import {scanPR} from "./scan"
 import React,{useRef,useState} from "react"
 import {createRoot} from "react-dom/client"
 import {ReactFlow,Background,Controls,Position,MarkerType} from "@xyflow/react"
@@ -44,11 +45,7 @@ function App(){
  async function inspect(){
    setBusy(true);setError("")
    try{
-     const response=await fetch("/api/pr?url="+encodeURIComponent(url.trim()),{headers:{"X-DeployGuard":"1"}})
-     if(!response.headers.get("content-type")?.includes("application/json"))
-       throw Error("GitHub analysis needs the DeployGuard server. Use Offline comparison or load a scan.")
-     const result=await response.json()
-     if(!response.ok)throw Error(result.error)
+     const result=await scanPR(url.trim())
      if(result.changed.length){
        load(validate(result))
        select(result.changed[0])

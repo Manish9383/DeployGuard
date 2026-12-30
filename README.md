@@ -1,5 +1,7 @@
 # DeployGuard
 
+[Open the live dashboard](https://manish9383.github.io/DeployGuard/)
+
 DeployGuard traces JavaScript and TypeScript dependencies, compares revisions and suggests tests for code review. Inspect the graph in the browser or read the [sample Actions report](evidence/review-example.md). Scores are advisory.
 
 ## Quick start
@@ -62,7 +64,7 @@ Inputs limited to 500 files and 2 MB. Graph limited to 40 affected files along s
 
 Run npm run dev or npm run build followed by npm run preview. Open the local URL, paste a canonical https://github.com/owner/repository/pull/123 link and choose Analyze PR. The example is https://github.com/sindresorhus/is/pull/217. Choose one changed file at a time. Other nodes can be explored as hypothetical changes. Export includes the head SHA and excluded paths.
 
-The local Vite middleware reads public metadata and blobs through api.github.com without credentials, checkout or execution. A static dist-only host cannot serve this endpoint. Keep this preview local. A fresh scan uses six metadata requests plus one per distinct source blob across both snapshots. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. The risk graph is head-only. The comparison also reports former callers for deleted files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
+The deployed dashboard uses a browser worker to request public metadata and blobs directly from api.github.com. GitHub receives the requested repository paths and visitor IP address. Development mode uses local Vite middleware. A fresh scan uses six metadata requests plus one per distinct source blob across both snapshots. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. The risk graph is head-only. The comparison also reports former callers for deleted files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
 
 Run npm test for offline fixtures. Set LIVE_PR=1 for the optional live example check with npm run smoke after building (Edge and network required).
 
@@ -87,7 +89,7 @@ Tests include test/spec basenames or suffixes and __tests__ directories. Sensiti
 
 Choose Offline comparison for a synthetic checkout example. Currency becomes mandatory and checkout.ts and refund.ts still supply one argument. Export report includes the comparison. For small local projects run npm run compare -- path/to/before path/to/after to print JSON in the terminal. This command reads source as text. Do not include private data in shared reports.
 
-Analyze PR compares the GitHub merge base with the head SHA. The local server keeps up to eight successful reports for ten minutes. Cached scans may lag a pushed commit. Source limits apply per snapshot. Anonymous quota can be insufficient for both snapshots. When usage is exhausted, wait for the reset displayed in IST. Checking the quota does not restore it.
+Analyze PR compares the GitHub merge base with the head SHA. The browser worker or local development server keeps up to eight successful reports for ten minutes. Cached scans may lag a pushed commit. Source limits apply per snapshot. Anonymous quota can be insufficient for both snapshots. When usage is exhausted, wait for the reset displayed in IST. Checking the quota does not restore it.
 
 The table compares resolved imports, module exports, callable signatures and transitive callers of modified or removed files. Renames appear as removal and addition. TypeScript checks virtual files without project configuration, installed packages or standard libraries. Selected missing imports, argument count and type errors are matched by file, diagnostic code and message against the prior snapshot. Findings can miss changes and produce false positives. Internal function bodies are not compared. The score remains a separate head-only heuristic. Deletion-only PRs show comparison results without a score.
 
@@ -98,3 +100,7 @@ Install the workflow and reviewer on the base branch before opening a review PR.
 The job checks out full history, switches to the base SHA for the reviewer and dependencies, and reads merge-base and head blobs as data. No REST quota or API key is needed. Only committed regular JS/TS sources are compared, including JSX, TSX, CJS, MJS, CTS and MTS. Generated and vendor directories are excluded. Maximum 500 sources per revision, 500 KB each, 5 MB combined per revision. CommonJS matching is syntactic. Non-code imports may appear as warnings.
 
 After npm ci --ignore-scripts, run npm run review -- 55093b0 a9752ca to reproduce the [local example](evidence/review-example.md). Replace those refs with a target and proposed revision. Defaults are HEAD~1 and HEAD. The command prints Markdown and replaces deployguard-review.json. Under Actions it appends Markdown to GITHUB_STEP_SUMMARY. The JSON includes full findings. Recommendations do not mean tests ran.
+
+## Deployment
+
+The Publish dashboard workflow tests main, builds the site, verifies it in Chrome and publishes only dist to GitHub Pages. Run npm run build and npm run preview locally. To roll back, revert the relevant change through a checked PR. Sample and Offline comparison work without GitHub API access after loading the site. The compiler worker loads on the first PR scan. Public API quotas apply.

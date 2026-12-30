@@ -51,14 +51,34 @@ async function run(){
   await page.getByText("Export report").click()
   const diff=JSON.parse(require("fs").readFileSync(await (await diffDownload).path()))
   assert.equal(diff.comparison.issues[0].code,2554)
-  await page.route("**/api/pr?*",route=>route.fulfill({status:400,json:{error:"Quota resets 13:19 IST"}}))
+  const base="a".repeat(40),head="b".repeat(40),caller="c".repeat(40)
+  let quota=false
+  await page.context().route("https://api.github.com/**",async route=>{
+    const url=route.request().url()
+    const headers={"access-control-allow-origin":"*","access-control-expose-headers":"Retry-After","Retry-After":"20"}
+    if(quota)return route.fulfill({status:429,headers,json:{}})
+    let json={base:{sha:base},head:{sha:head},changed_files:1}
+    if(url.includes("/files?"))json=[{filename:"pay.ts",status:"modified"}]
+    if(url.includes("/compare/"))json={merge_base_commit:{sha:base}}
+    if(url.includes("/trees/"))json={tree:[
+      {type:"blob",path:"pay.ts",size:45,sha:url.includes(base)?base:head},
+      {type:"blob",path:"use.ts",size:45,sha:caller}]}
+    if(url.includes("/blobs/")){
+      const sha=url.split("/").pop()
+      const text=sha===caller?'import {pay} from "./pay"; pay(1)':sha===head?"export function pay(x:number,y:number){}":"export function pay(x:number){}"
+      json={sha,encoding:"base64",content:Buffer.from(text).toString("base64")}
+    }
+    await route.fulfill({headers,json})
+  })
+  await page.locator("#pr").fill("https://github.com/demo/checkout/pull/2")
   await page.getByText("Analyze PR").click()
-  await page.getByText(/Quota resets/).waitFor()
-  assert.equal(await page.locator(".finding").count(),2)
-  await page.route("**/api/pr?*",route=>route.fulfill({contentType:"text/html",body:"<html></html>"}))
+  await page.locator(".changes").waitFor({timeout:15000}).catch(async e=>{console.log(await page.locator("body").innerText());throw e})
+  assert.match(await page.locator(".finding").innerText(),/TS2554/)
+  quota=true
+  await page.locator("#pr").fill("https://github.com/demo/checkout/pull/3")
   await page.getByText("Analyze PR").click()
-  await page.getByText(/needs the DeployGuard server/).waitFor()
-  assert.equal(await page.locator(".finding").count(),2)
+  await page.getByText(/Retry in 20 seconds/).waitFor()
+  assert.equal(await page.locator(".finding").count(),1)
   const upload=data=>page.locator("input[type=file]").setInputFiles({name:"scan.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))})
   await upload({name:"example",graph:{"a.ts":[]},warnings:[{file:"a.ts",line:1,reason:"Unresolved: ./x"}]})
   await page.getByText(/Partial results/).waitFor()

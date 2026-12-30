@@ -15,7 +15,7 @@ async function github(input, request = fetch) {
   const signal = AbortSignal.timeout(45000);
   async function get(path, limit=2000000) {
     const response = await request("https://api.github.com/repos/"+repo+path,{
-      redirect:"error",signal,headers:{"User-Agent":"DeployGuard","Accept":"application/vnd.github+json"}
+      redirect:"error",credentials:"omit",signal,headers:{"Accept":"application/vnd.github+json"}
     });
     if(response.headers.has("x-ratelimit-remaining"))remaining=Number(response.headers.get("x-ratelimit-remaining"));
     if(response.headers.has("x-ratelimit-reset"))reset=new Date(Number(response.headers.get("x-ratelimit-reset"))*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST";
@@ -33,7 +33,7 @@ async function github(input, request = fetch) {
       if(size>limit) throw Error("GitHub response too large for this demo.");
       chunks.push(chunk);
     }
-    return JSON.parse(Buffer.concat(chunks).toString());
+    return JSON.parse(await new Blob(chunks).text());
   }
   const info=await get(pr);
   const sha=info.head.sha;
@@ -68,7 +68,7 @@ async function github(input, request = fetch) {
       if(!/^[a-f0-9]{40}$/.test(id)) throw Error("Invalid blob.");
       const blob=await get("/git/blobs/"+id,400000);
       if(blob.encoding!=="base64" || blob.sha!==id) throw Error("Invalid GitHub source.");
-      blobs.set(id,Buffer.from(blob.content,"base64").toString("utf8"));
+      blobs.set(id,new TextDecoder().decode(Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0))));
     }));
   }
   const snapshot=list=>new Map(list.map(f=>[f.path,blobs.get(f.sha)]));

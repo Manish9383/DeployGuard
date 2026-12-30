@@ -5,7 +5,7 @@
     "test": "node --test test/*.test.js test/*.test.mjs",
     "analyze": "node src/cli.js",
     "dev": "node src/report.js examples/checkout web/sample.json && vite",
-    "build": "node src/report.js examples/checkout web/sample.json && tsc && vite build",
+    "build": "node src/report.js examples/checkout web/sample.json && tsc && vite build && node src/build-worker.cjs",
     "scan": "node src/report.js",
     "preview": "vite preview",
     "smoke": "node checks/browser.cjs",
@@ -22,5 +22,9 @@
     "react-dom": "^19.3.1",
     "typescript": "5.9.3",
     "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "path-browserify": "^1.0.1"
   }
 }
