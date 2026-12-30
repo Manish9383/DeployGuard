@@ -55,3 +55,11 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 - b8a1ce2 adds web/risk.mjs, dashboard breakdown, actions, export, documentation and tests. Chose deterministic v1 rules so reviewers can reproduce points. Combined supported PR changes, deduplicated production callers, kept graph per focus. Thresholds and filename rules are uncalibrated.
 - npm test 23/23 including six new scoring cases. npm run build passed with library directive warnings. LIVE_PR=1 node checks/browser.cjs passed in Edge. Payment 40 (15 callers + 10 depth + 15 sensitive), profile 10, partial fixture 20, payment export 40. Public sindresorhus/is#217 at b2aad37462 stayed 0 after focus change. No rule fired for the single production change with a linked test. This provides no guarantee of safety.
 - Localhost sandbox check timed out. Approved direct check confirmed port 4175 serves the rebuilt JS. No deployment or remote writes.
+
+## 007 · 2026-12-30 · Understand, Build, Test, Review, Document
+
+12:34:08 to 12:37:23 +05:30. User reported ambiguous GitHub denial and requested before/after analysis, explanations and evidence. GPT-6 based Codex, exact effort, model selection and tokens unavailable. Tools: PowerShell, Node/TypeScript, Vite, Git, Edge and public quota API. Shared cause, comparison scope, example errors and verification in chat.
+
+- Sandbox DNS failed. Approved public rate_limit check showed 60 used, 0 remaining and reset epoch 1798616992 (13:19:52 IST). Earlier live checks contributed. No live two-revision success claimed.
+- 6754b5d adds merge-base vs head comparison, offline synthetic example, terminal folder comparison, report export, 10-minute cache, shared blob retrieval and differentiated denial messages. Static diagnostic rules and limitations documented in README. Risk v1 unchanged.
+- npm test 30/30 and npm run build passed with library directive warnings. Edge checks passed offline, including two TS2554 diagnostics, exported comparison, 375px width and simulated quota error preserving results. Identical folder CLI check returned no issues or changes. New local preview port 4176. Live PR comparison pending quota reset. No public deployment.
