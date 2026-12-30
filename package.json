@@ -4,7 +4,7 @@
   "scripts": {
     "test": "node --test test/*.test.js test/*.test.mjs",
     "analyze": "node src/cli.js",
-    "dev": "node src/report.js examples/checkout web/sample.json && vite",
+    "dev": "node src/report.js examples/checkout web/sample.json && node src/build-worker.cjs --dev && vite",
     "build": "node src/report.js examples/checkout web/sample.json && tsc && vite build && node src/build-worker.cjs",
     "scan": "node src/report.js",
     "preview": "vite preview",

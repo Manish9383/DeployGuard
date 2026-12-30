@@ -88,3 +88,16 @@ td code{display:block;color:var(--muted)}td:nth-child(2){background:#ee7e7411}td
  .map .react-flow__controls button{min-width:32px;min-height:32px}
 
 }
+.modes,.picker{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.modes button{color:var(--muted);background:transparent;border-color:transparent;min-height:38px}
+.modes button[aria-pressed=true],.inventory button[aria-pressed=true]{background:var(--chip);color:var(--accent)}
+.modes button:hover{border-color:var(--line)}
+.picker,.inventory{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);margin-bottom:18px}
+.picker{justify-content:space-between;flex-wrap:wrap}.picker strong{display:block;margin-bottom:4px;color:var(--text)}
+.picker>div{color:var(--muted);font-size:13px}
+.inventory details{margin:8px 0 0}.inventory summary{color:var(--accent)}
+.inventory input{width:100%;margin:12px 0;background:var(--bg);border:1px solid var(--line);padding:11px;border-radius:8px}
+.inventory .scroll{max-height:310px}.inventory td{background:none;font:13px/1.6 Consolas,monospace}
+.inventory button{display:block;text-align:left;overflow-wrap:anywhere;width:100%;padding:7px;font:inherit}
+.inventory th{position:sticky;top:0;background:var(--soft)}
+@media(max-width:640px){.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.modes button{font-size:12px;padding:4px;gap:2px}.modes svg{display:none}.picker button{width:100%}}
