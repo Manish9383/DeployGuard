@@ -55,6 +55,7 @@ export function render(r){
   section("New diagnostics",c.issues.map(i=>i.file+":"+i.line+" TS"+i.code+" "+i.message))
   section("Changes",r.changed)
   section("Removed files and former callers",r.former.map(f=>f.file+" ← "+(f.callers.join(", ")||"none")))
+  section("Affected production callers",risk?.callers??[])
   section("Suggested tests",r.tests)
   section("Score breakdown",risk?.factors.map(f=>f.label+" +"+f.points+" · "+f.detail)??[])
   section("Review actions",risk?.actions??[])
