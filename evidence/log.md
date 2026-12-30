@@ -108,3 +108,19 @@ Started 13:03:08 +05:30. User approved solo branch rules, checked merge and prod
 - Activated [Protect main](https://github.com/Manish9383/DeployGuard/rules/30872768). Confirmed force pushes and deletion blocked, zero human approvals, up-to-date PR and GitHub Actions test and review required. Both passed at 0223b26. Merged [PR #1](https://github.com/Manish9383/DeployGuard/pull/1) as 78b7fb6 without bypass.
 - 19ce4f8 adds browser analysis and deployment workflow. Worker retrieves public snapshots without executing analyzed code. Initial npm sandbox DNS failed. Approved dependency install succeeded. 40 tests, production build and Edge smoke passed, including mocked TS2554 and rate-limit recovery. No live API result inferred from mock data.
 - [Deployment history](https://github.com/Manish9383/DeployGuard/actions/workflows/pages.yml) and [production URL](https://manish9383.github.io/DeployGuard/). Hosting follows main after the release checks pass.
+
+## 014 · 2026-12-30 · Production verification
+
+13:11:32 +05:30. Continuation of the deployment request in session 013. Codex used GitHub CLI and Playwright with Edge. Per-message model switches, reasoning effort and tokens unavailable. This document contains session summaries, not a raw conversation export.
+
+- The first combined branch publication request timed out during approval. Separate branch publication and PR creation succeeded. [PR #2](https://github.com/Manish9383/DeployGuard/pull/2) passed [test](https://github.com/Manish9383/DeployGuard/actions/runs/52704757775) and [review](https://github.com/Manish9383/DeployGuard/actions/runs/52704757876) before merge. No branch protection bypass.
+- [Production commit](https://github.com/Manish9383/DeployGuard/commit/dfc0e387d9f32345a065e203aca9fd2c29ddb8e1) passed [main CI](https://github.com/Manish9383/DeployGuard/actions/runs/52704862670). [Pages workflow](https://github.com/Manish9383/DeployGuard/actions/runs/52704862824) completed build and deployment. GitHub reported deployment 8952948897 at the same SHA. The upstream artifact upload dependency emitted a non-blocking Node 20 deprecation warning.
+- [Public dashboard](https://manish9383.github.io/DeployGuard/) returned HTTP 200. Edge verified 40 points for the checkout sample, two offline diagnostics and live [public PR #217](https://github.com/sindresorhus/is/pull/217) from merge base d22ab62991 to head b2aad37462. The worker reported source/index.ts and test/test.ts. GitHub anonymous quota and source size limits still apply.
+
+## 015 · 2026-12-30 · Dashboard design and verification
+
+13:56:58 to 14:02:31 +05:30. User asked for a professional dashboard and step-by-step evidence. GPT-6 based Codex used Git, React, TypeScript, Vite and Playwright with Edge. Exact model selection, effort and usage unavailable.
+
+- Inspected production at 1440px and 375px. Risk details hid the graph below the initial viewport. a3cf6c7 puts the graph beside a segmented meter, moves scoring rules into a disclosure and adds theme persistence, graph expansion and vertical mobile layout. No scoring changes.
+- Fixed phone node overlap, light-theme label contrast and a TypeScript title type error. Local tests passed 40/40. Production build and Edge smoke passed. Assertions include theme persistence, Escape to close, mobile node bounds and retained functionality. GitHub requests in smoke tests used mocked data.
+- Local production screenshots with sample data: [dark](dashboard.png), [light](light.png), [phone](mobile.png).
