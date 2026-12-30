@@ -1,0 +1,40 @@
+name: DeployGuard review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: deployguard-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select reviewer from the base branch
+        run: |
+          git cat-file -e "$HEAD_SHA^{commit}"
+          git checkout --detach "$BASE_SHA"
+          test -f src/review.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install reviewer dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Compare Git snapshots and publish summary
+        run: node src/review.mjs "$BASE_SHA" "$HEAD_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployguard-review-${{ github.event.pull_request.number }}
+          path: deployguard-review.json
+          if-no-files-found: error
+          retention-days: 7

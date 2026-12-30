@@ -9,7 +9,8 @@
     "scan": "node src/report.js",
     "preview": "vite preview",
     "smoke": "node checks/browser.cjs",
-    "compare": "node src/local-compare.js"
+    "compare": "node src/local-compare.js",
+    "review": "node src/review.mjs"
   },
   "dependencies": {
     "@types/react": "^19.3.4",

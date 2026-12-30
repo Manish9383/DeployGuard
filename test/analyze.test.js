@@ -35,3 +35,8 @@ test("CLI handles isolated file and unknown input", () => {
   assert.match(run("profile.ts").stdout, /^0 affected/);
   assert.equal(run("missing.ts").status, 1);
 });
+test("literal CommonJS calls resolve without running modules or following computed paths",()=>{
+  const r=scan({"lib.cjs":"throw Error()","a.js":'function load(){return require("./lib.cjs")} require(name); obj.require("./fake")'});
+  assert.deepEqual(r.graph["a.js"],["lib.cjs"]);
+  assert.deepEqual(r.warnings,[]);
+});

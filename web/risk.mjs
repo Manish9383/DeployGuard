@@ -1,4 +1,4 @@
-export const isTest = path => /(?:^|\/)(?:test|spec)\.[jt]sx?$|\.(test|spec)\.[jt]sx?$|(?:^|\/)__tests__\//i.test(path)
+export const isTest = path => /(?:^|\/)(?:test|spec)\.(?:[jt]sx?|[cm][jt]s)$|\.(test|spec)\.(?:[jt]sx?|[cm][jt]s)$|(?:^|\/)__tests__\//i.test(path)
 export const band = score => score >= 75 ? "Critical" : score >= 50 ? "High" : score >= 25 ? "Moderate" : "Low"
 
 export function assess(graph, changes, warnings, skipped, impact) {

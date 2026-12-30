@@ -1,7 +1,7 @@
 const ts = require("typescript");
 const fs = require("node:fs");
 const path = require("node:path");
-const extensions = [".ts", ".tsx", ".js", ".jsx"];
+const extensions = [".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs", ".cts", ".mts"];
 
 function readSources(root) {
   const files = new Map();
@@ -39,14 +39,19 @@ function analyze(files) {
     for (const error of source.parseDiagnostics) {
       warnings.push({file, line:lineAt(error.start), reason:ts.flattenDiagnosticMessageText(error.messageText, " ")});
     }
-    for (const node of source.statements) {
-      if (!ts.isImportDeclaration(node) && !ts.isExportDeclaration(node)) continue;
-      const ref = node.moduleSpecifier;
-      if (!ref || !ts.isStringLiteral(ref) || !/^\.{1,2}(\/|$)/.test(ref.text)) continue;
-      const target = resolve(files, file, ref.text);
-      if (target) deps.add(target);
-      else warnings.push({file, line:lineAt(ref.getStart(source)), reason:"Unresolved: " + ref.text});
+    function visit(node) {
+      let ref;
+      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) ref=node.moduleSpecifier;
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) &&
+          node.expression.text==="require" && node.arguments.length===1) ref=node.arguments[0];
+      if (ref && ts.isStringLiteral(ref) && /^\.{1,2}(\/|$)/.test(ref.text)) {
+        const target=resolve(files,file,ref.text);
+        if (target) deps.add(target);
+        else warnings.push({file,line:lineAt(ref.getStart(source)),reason:"Unresolved: "+ref.text});
+      }
+      ts.forEachChild(node,visit);
     }
+    visit(source);
     graph[file] = [...deps];
   }
   return {graph, warnings};

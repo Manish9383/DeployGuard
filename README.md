@@ -33,7 +33,7 @@ After a fresh checkout run `npm ci --ignore-scripts`. From the repository root:
 
 The first prints the import map. The second traces five affected files including two tests. The third finds zero. Substitute a small public or synthetic project folder and a path relative to it. Run `npm test` for regression checks.
 
-The parser reads JS, JSX, TS and TSX as text. It follows relative static imports and re-exports, including type-only relationships. It tries exact files, JS-to-TS fallbacks, extensions and directory indexes. This is an approximation. Package imports, aliases, require and dynamic imports are ignored. Only .test and .spec filename suffixes identify tests. Exit 2 means incomplete results due to parse errors or missing relative targets. Exit 1 means input or scan failure. No resource limits yet. Avoid large folders.
+The parser reads JS, JSX, TS and TSX as text. It follows relative static imports and re-exports, including type-only relationships. It tries exact files, JS-to-TS fallbacks, extensions and directory indexes. This is an approximation. Direct require calls with literal relative paths are included. Shadowed require names may produce false matches. Package imports, aliases, computed paths and dynamic imports are ignored. Only .test and .spec filename suffixes identify tests. Exit 2 means incomplete results due to parse errors or missing relative targets. Exit 1 means input or scan failure. No resource limits yet. Avoid large folders.
 
 ## React dashboard
 
@@ -78,3 +78,11 @@ Choose Offline comparison for a synthetic checkout example. Currency becomes man
 Analyze PR compares the GitHub merge base with the head SHA. The local server keeps up to eight successful reports for ten minutes. Cached scans may lag a pushed commit. Source limits apply per snapshot. Anonymous quota can be insufficient for both snapshots. When usage is exhausted, wait for the reset displayed in IST. Checking the quota does not restore it.
 
 The table compares resolved imports, module exports, callable signatures and transitive callers of modified or removed files. Renames appear as removal and addition. TypeScript checks virtual files without project configuration, installed packages or standard libraries. Selected missing imports, argument count and type errors are matched by file, diagnostic code and message against the prior snapshot. Findings can miss changes and produce false positives. Internal function bodies are not compared. The score remains a separate head-only heuristic. Deletion-only PRs show comparison results without a score.
+
+## Automated PR review
+
+Install the workflow and reviewer on the base branch before opening a review PR. The DeployGuard review workflow runs on open, new commits, reopen and ready for review. Look under Actions → DeployGuard review → run summary for findings and the seven-day JSON artifact. The job uses read-only contents access. It posts no comments and does not gate on severity. A failed analysis fails the job. The separate Test workflow still runs project tests.
+
+The job checks out full history, switches to the base SHA for the reviewer and dependencies, and reads merge-base and head blobs as data. No REST quota or API key is needed. Only committed regular JS/TS sources are compared, including JSX, TSX, CJS, MJS, CTS and MTS. Generated and vendor directories are excluded. Maximum 500 sources per revision, 500 KB each, 5 MB combined per revision. CommonJS matching is syntactic. Non-code imports may appear as warnings.
+
+After npm ci --ignore-scripts, run npm run review -- b8a1ce2 60be416 to reproduce the [local example](evidence/review-example.md). Replace those refs with a target and proposed revision. Defaults are HEAD~1 and HEAD. The command prints Markdown and replaces deployguard-review.json. Under Actions it appends Markdown to GITHUB_STEP_SUMMARY. The JSON includes full findings. Recommendations do not mean tests ran.
