@@ -109,7 +109,10 @@ async function run(){
   await page.getByRole("button",{name:"Local project"}).click()
   const requests=[]
   page.context().on("request",r=>requests.push(r.url()))
-  await page.locator("input[webkitdirectory]").setInputFiles(require("path").resolve("examples/checkout"))
+  const choosing=page.waitForEvent("filechooser")
+  await page.getByRole("button",{name:"Choose folder"}).click()
+  const chooser=await choosing
+  await chooser.setFiles(require("path").resolve("examples/checkout"),{timeout:20000})
   await page.getByText(/Local folder/).waitFor()
   assert.deepEqual(await counts(),["5","3","2"])
   assert.deepEqual(requests,[])
