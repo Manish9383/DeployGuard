@@ -21,4 +21,16 @@ Use Node 22, browser modules and the built-in test runner for the first slice. R
 
 ## Run locally
 
-Open public/index.html directly in a browser. No install or credentials required. Choose payment.ts (2 direct production callers, 1 indirect production caller and 2 tests), then profile.ts (empty). Counts separate test files from production callers. Run npm test from this directory with Node 22. Only the bundled fixture is supported today.
+Open public/index.html directly in a browser. No install or credentials required. Choose payment.ts (2 direct production callers, 1 indirect production caller and 2 tests), then profile.ts (empty). Counts separate test files from production callers. Run npm test from this directory with Node 22. The browser still uses the original manual fixture as a reference.
+
+## Scan a local folder (Node 22)
+
+After a fresh checkout run `npm ci --ignore-scripts`. From the repository root:
+
+    npm run analyze -- examples/checkout
+    npm run analyze -- examples/checkout payment.ts
+    npm run analyze -- examples/checkout profile.ts
+
+The first prints the import map. The second traces five affected files including two tests. The third finds zero. Substitute a small public or synthetic project folder and a path relative to it. Run `npm test` for regression checks.
+
+The parser reads JS, JSX, TS and TSX as text. It follows relative static imports and re-exports, including type-only relationships. It tries exact files, JS-to-TS fallbacks, extensions and directory indexes. This is an approximation. Package imports, aliases, require and dynamic imports are ignored. Only .test and .spec filename suffixes identify tests. Exit 2 means incomplete results due to parse errors or missing relative targets. Exit 1 means input or scan failure. No resource limits yet. Avoid large folders.

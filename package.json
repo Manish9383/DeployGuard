@@ -1,1 +1,1 @@
-{"name":"deployguard","private":true,"scripts":{"test":"node --test"}}
+{"name":"deployguard","private":true,"scripts":{"test":"node --test","analyze":"node src/cli.js"},"dependencies":{"typescript":"5.9.3"}}
