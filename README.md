@@ -34,3 +34,14 @@ After a fresh checkout run `npm ci --ignore-scripts`. From the repository root:
 The first prints the import map. The second traces five affected files including two tests. The third finds zero. Substitute a small public or synthetic project folder and a path relative to it. Run `npm test` for regression checks.
 
 The parser reads JS, JSX, TS and TSX as text. It follows relative static imports and re-exports, including type-only relationships. It tries exact files, JS-to-TS fallbacks, extensions and directory indexes. This is an approximation. Package imports, aliases, require and dynamic imports are ignored. Only .test and .spec filename suffixes identify tests. Exit 2 means incomplete results due to parse errors or missing relative targets. Exit 1 means input or scan failure. No resource limits yet. Avoid large folders.
+
+## React dashboard
+
+After npm ci --ignore-scripts run npm run dev and open the printed URL. The standalone public/index.html remains the old demo. The new dashboard regenerates the graph before development and production builds.
+
+1. Switch payment.ts to profile.ts to compare five affected files with zero. Click a node or row to change focus.
+2. Run npm run scan -- examples/checkout with a small public or synthetic folder. Load scan.json with Load scan. Supply a different output filename as the second argument if the default already exists. Keep reports private because they contain paths.
+3. Export report downloads impact.json for the selection. This differs from a full input scan.
+4. Run npm test and npm run build. With Microsoft Edge installed, npm run smoke checks the production build.
+
+Inputs limited to 500 files and 2 MB. Graph limited to 40 affected files along shortest paths. Lists and export retain all results. No GitHub connection yet.

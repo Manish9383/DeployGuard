@@ -2,3 +2,6 @@ node_modules/
 .env*
 private/
 coverage/
+dist/
+scan.json
+web/sample.json

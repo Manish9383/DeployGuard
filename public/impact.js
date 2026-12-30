@@ -29,3 +29,4 @@ const sample = {
   "profile.ts": []
 };
 if (typeof module !== "undefined") module.exports = { impact, sample };
+if (typeof window !== "undefined") window.deployImpact = impact;

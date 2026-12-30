@@ -1,1 +1,24 @@
-{"name":"deployguard","private":true,"scripts":{"test":"node --test","analyze":"node src/cli.js"},"dependencies":{"typescript":"5.9.3"}}
+{
+  "name": "deployguard",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "analyze": "node src/cli.js",
+    "dev": "node src/report.js examples/checkout web/sample.json && vite",
+    "build": "node src/report.js examples/checkout web/sample.json && tsc && vite build",
+    "scan": "node src/report.js",
+    "preview": "vite preview",
+    "smoke": "node checks/browser.cjs"
+  },
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@xyflow/react": "^12.12.1",
+    "lucide-react": "^1.97.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "5.9.3",
+    "vite": "^7.3.8"
+  }
+}

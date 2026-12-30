@@ -1,0 +1,86 @@
+import React,{useRef,useState} from "react"
+import {createRoot} from "react-dom/client"
+import {ReactFlow,Background,Controls,Position,MarkerType} from "@xyflow/react"
+import {ShieldCheck,FolderOpen,Network,FlaskConical,Files,GitBranch,ArrowRight,Download,RotateCcw,FileCode2} from "lucide-react"
+import "@xyflow/react/dist/style.css"
+import "./style.css"
+import "../public/impact.js"
+import sample from "./sample.json"
+
+type Graph=Record<string,string[]>
+type Scan={name:string,graph:Graph,warnings:{file:string,line:number,reason:string}[]}
+declare global {interface Window {deployImpact:(g:Graph,f:string)=>string[][]}}
+const end=(p:string[])=>p[p.length-1]
+const test=(s:string)=>/\.(test|spec)\.[jt]sx?$/.test(s)
+const kind=(p:string[])=>p.length===1?"changed":test(end(p))?"test":p.length===2?"direct":"indirect"
+const colors={changed:"#5be3be",direct:"#81abff",indirect:"#f2b773",test:"#c29aff"}
+
+function validate(s:Scan){
+  const keys=Object.keys(s.graph)
+  if(!keys.length||keys.length>500||typeof s.name!=="string"||Array.isArray(s.graph)||
+    !keys.every(k=>k.length>0&&Array.isArray(s.graph[k])&&s.graph[k].every(x=>typeof x==="string"&&Object.hasOwn(s.graph,x)))||
+    !Array.isArray(s.warnings)||!s.warnings.every(w=>typeof w.file==="string"&&Number.isInteger(w.line)&&typeof w.reason==="string"))
+    throw Error("Invalid scan")
+  return s
+}
+
+function App(){
+ const [scan,setScan]=useState<Scan>(sample)
+ const [file,select]=useState("payment.ts")
+ const [error,setError]=useState("")
+ const input=useRef<HTMLInputElement>(null)
+ const keys=Object.keys(scan.graph)
+ const paths=window.deployImpact(scan.graph,file)
+ const tests=paths.filter(p=>test(end(p)))
+ const callers=paths.filter(p=>!test(end(p)))
+ const tree=[[file],...paths.slice(0,40)]
+ const levels=tree.map(p=>tree.filter(q=>q.length===p.length))
+ const nodes=tree.map((p,i)=>({
+   id:end(p),position:{x:(p.length-1)*265,y:(levels[i].indexOf(p)-(levels[i].length-1)/2)*108},
+   sourcePosition:Position.Right,targetPosition:Position.Left,
+   className:kind(p),data:{label:<div title={end(p)}><small>{kind(p)}</small><strong>{end(p)}</strong></div>}
+ }))
+ const edges=tree.slice(1).map(p=>({id:end(p),source:p[p.length-2],target:end(p),
+   style:{stroke:colors[kind(p)],strokeWidth:1.8},markerEnd:{type:MarkerType.ArrowClosed,color:colors[kind(p)]}}))
+ function load(s:Scan){
+   setScan(s);select(Object.hasOwn(s.graph,"payment.ts")?"payment.ts":Object.keys(s.graph)[0]);setError("")
+ }
+ async function open(f:File){
+   try{
+     if(f.size>2000000)throw Error()
+     load(validate(JSON.parse(await f.text())))
+   }catch{setError("Choose a DeployGuard JSON scan up to 2 MB and 500 files. The previous scan is still shown.")}
+ }
+ function download(){
+   const link=document.createElement("a")
+   link.href=URL.createObjectURL(new Blob([JSON.stringify({project:scan.name,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
+   link.download="impact.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ }
+ function list(label:string,rows:string[][]){
+   return <section><h2>{label}<em>{rows.length}</em></h2>
+   {rows.map(p=><button key={end(p)} title={p.join(" → ")} className={"row "+kind(p)} onClick={()=>select(end(p))}>
+   {test(end(p))?<FlaskConical/>:<FileCode2/>}<span>{end(p)}</span><small>{kind(p)}</small><ArrowRight/></button>)}
+   {!rows.length&&<p>None found in this scan.</p>}</section>
+ }
+ return <>
+ <header><nav><ShieldCheck/>DeployGuard <i/> <span>Impact analysis</span><div className="grow"/>
+ <button onClick={()=>load(sample)}><RotateCcw/>Sample</button>
+ <button className="primary" onClick={()=>input.current?.click()}><FolderOpen/>Load scan</button>
+ <input hidden type="file" ref={input} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value=""}}/></nav></header>
+ <main><div className="bar"><div><div className="crumb"><GitBranch/>{scan.name} / {keys.length} files</div>
+ <h1>Change impact</h1></div><button onClick={download}><Download/>Export report</button></div>
+ {error&&<p role="alert">{error}</p>}
+ {!!scan.warnings.length&&<details open><summary>Partial results · {scan.warnings.length} warnings</summary>
+ {scan.warnings.map((w,i)=><p key={i}>{w.file}:{w.line} {w.reason}</p>)}</details>}
+ <div className="stats"><label>Changed file<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></label>
+ <div><Files/>Affected files<b>{paths.length}</b></div><div><Network/>Production callers<b>{callers.length}</b></div><div><FlaskConical/>Tests to run<b>{tests.length}</b></div></div>
+ <div className="grid"><section><h2>Impact graph</h2>
+ <div className="map"><ReactFlow key={JSON.stringify(tree)} nodes={nodes} edges={edges} fitView fitViewOptions={{padding:0.14,maxZoom:1.1}} nodesDraggable={false} nodesConnectable={false} minZoom={0.04} onNodeClick={(_,n)=>select(n.id)} colorMode="dark">
+ <Background gap={20} color="#364353"/><Controls showInteractive={false}/></ReactFlow></div>
+ <footer>{Object.entries(colors).map(([k,c])=><span key={k} style={{color:c}}>● {k}</span>)}</footer>
+ </section><aside>{list("Affected modules",callers)}{list("Recommended tests",tests)}</aside></div>
+ <p>{paths.length>40?"Graph limited to the first 40 affected files. ":""}Select a node to trace its callers. Arrows show shortest import paths. Test suggestions do not confirm coverage.</p>
+ <details><summary>How to load your own scan</summary><p>Run <code>npm run scan -- examples/checkout</code> from DeployGuard with your source folder in place of examples/checkout. Choose Load scan and select scan.json. The file stays in this browser.</p></details>
+ </main></>
+}
+createRoot(document.getElementById("root")!).render(<App/>)
