@@ -20,6 +20,18 @@ Open the printed local URL and choose **Offline comparison** to see two callers 
 
 [Reviewer workflow](.github/workflows/review.yml) · [Project evidence](evidence/log.md) · [Agent instructions](AGENTS.md)
 
+## Choose an analysis mode
+
+| Mode | Input | What you see |
+| --- | --- | --- |
+| Repository | https://github.com/sindresorhus/is | Latest default-branch snapshot, commit ID, import map and simulated impact for the focus file |
+| Pull request | https://github.com/sindresorhus/is/pull/217 | Merge-base comparison, changed files, potential incompatibilities and combined review priority |
+| Local project | Choose examples/checkout or a source folder | In-browser import map and hypothetical impact without a GitHub account |
+
+For a snapshot, open **Explore all modules** and filter by path. Choose a filename to trace its callers. The initial focus favors non-test files with the most direct callers, breaking ties by production callers and then path. Export report includes the graph and paths, so treat local reports as private. Choosing a different input mode leaves the previous analysis visible until a new scan succeeds.
+
+Local folder scans use a browser directory picker. The app loads its worker as a site asset and reads JS, JSX, TS, TSX, CJS, MJS, CTS and MTS files as text without uploading or executing them. Excludes node_modules, dist, build, coverage, .next, .git, out and vendor directories. Choose a smaller source folder for projects above 500 supported modules, 500 KB per file or 5 MB total. Public repository scans need two metadata requests plus one per distinct source blob and support 40 source files, 250 KB each and 1.5 MB total. Private repositories and arbitrary branch URLs are unsupported.
+
 ## Day 1 scope
 
 Start with a synthetic checkout module graph. Select one changed module and show a shortest path to every direct and indirect caller, including tests. Exclude unrelated modules and the original file even in cycles. A path is a review lead, never proof of failure or test coverage.
@@ -51,7 +63,7 @@ After a fresh checkout run `npm ci --ignore-scripts`. From the repository root:
 
 The first prints the import map. The second traces five affected files including two tests. The third finds zero. Substitute a small public or synthetic project folder and a path relative to it. Run `npm test` for regression checks.
 
-The parser reads JS, JSX, TS and TSX as text. It follows relative static imports and re-exports, including type-only relationships. It tries exact files, JS-to-TS fallbacks, extensions and directory indexes. This is an approximation. Direct require calls with literal relative paths are included. Shadowed require names may produce false matches. Package imports, aliases, computed paths and dynamic imports are ignored. Only .test and .spec filename suffixes identify tests. Exit 2 means incomplete results due to parse errors or missing relative targets. Exit 1 means input or scan failure. No resource limits yet. Avoid large folders.
+The parser reads JS, JSX, TS and TSX as text. It follows relative static imports and re-exports, including type-only relationships. It tries exact files, JS-to-TS fallbacks, extensions and directory indexes. This is an approximation. Direct require calls with literal relative paths are included. Shadowed require names may produce false matches. Package imports, aliases, computed paths and dynamic imports are ignored. Test detection uses filename and directory conventions. Exit 2 means incomplete results due to parse errors or missing relative targets. Exit 1 means input or scan failure. No resource limits yet. Avoid large folders.
 
 ## React dashboard
 
@@ -68,7 +80,7 @@ Inputs limited to 500 files and 2 MB. Graph limited to 40 affected files along s
 
 Run npm run dev or npm run build followed by npm run preview. Open the local URL, paste a canonical https://github.com/owner/repository/pull/123 link and choose Analyze PR. The example is https://github.com/sindresorhus/is/pull/217. Choose one changed file at a time. Other nodes can be explored as hypothetical changes. Export includes the head SHA and excluded paths.
 
-The deployed dashboard uses a browser worker to request public metadata and blobs directly from api.github.com. GitHub receives the requested repository paths and visitor IP address. Development mode uses local Vite middleware. A fresh scan uses six metadata requests plus one per distinct source blob across both snapshots. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. The risk graph is head-only. The comparison also reports former callers for deleted files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
+The deployed dashboard uses a browser worker to request public metadata and blobs directly from api.github.com. GitHub receives the requested repository paths and visitor IP address. Development mode builds the same worker at startup. Restart after editing worker dependencies. A fresh PR scan uses six metadata requests plus one per distinct source blob across both snapshots. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. The risk graph is head-only. The comparison also reports former callers for deleted files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
 
 Run npm test for offline fixtures. Set LIVE_PR=1 for the optional live example check with npm run smoke after building (Edge and network required).
 
@@ -93,7 +105,7 @@ Tests include test/spec basenames or suffixes and __tests__ directories. Sensiti
 
 Choose Offline comparison for a synthetic checkout example. Currency becomes mandatory and checkout.ts and refund.ts still supply one argument. Export report includes the comparison. For small local projects run npm run compare -- path/to/before path/to/after to print JSON in the terminal. This command reads source as text. Do not include private data in shared reports.
 
-Analyze PR compares the GitHub merge base with the head SHA. The browser worker or local development server keeps up to eight successful reports for ten minutes. Cached scans may lag a pushed commit. Source limits apply per snapshot. Anonymous quota can be insufficient for both snapshots. When usage is exhausted, wait for the reset displayed in IST. Checking the quota does not restore it.
+Analyze PR compares the GitHub merge base with the head SHA. The browser worker keeps up to eight successful reports for ten minutes. Cached scans may lag a pushed commit. Source limits apply per snapshot. Anonymous quota can be insufficient for both snapshots. When usage is exhausted, wait for the reset displayed in IST. Checking the quota does not restore it.
 
 The table compares resolved imports, module exports, callable signatures and transitive callers of modified or removed files. Renames appear as removal and addition. TypeScript checks virtual files without project configuration, installed packages or standard libraries. Selected missing imports, argument count and type errors are matched by file, diagnostic code and message against the prior snapshot. Findings can miss changes and produce false positives. Internal function bodies are not compared. The score remains a separate head-only heuristic. Deletion-only PRs show comparison results without a score.
 
@@ -107,4 +119,4 @@ After npm ci --ignore-scripts, run npm run review -- 55093b0 a9752ca to reproduc
 
 ## Deployment
 
-The Publish dashboard workflow tests main, builds the site, verifies it in Chrome and publishes only dist to GitHub Pages. Run npm run build and npm run preview locally. To roll back, revert the relevant change through a checked PR. Sample and Offline comparison work without GitHub API access after loading the site. The compiler worker loads on the first PR scan. Public API quotas apply.
+The Publish dashboard workflow tests main, builds the site, verifies it in Chrome and publishes only dist to GitHub Pages. Run npm run build and npm run preview locally. To roll back, revert the relevant change through a checked PR. Sample and Offline comparison work without GitHub API access after loading the site. The compiler worker loads on the first interactive scan. Public API quotas apply.

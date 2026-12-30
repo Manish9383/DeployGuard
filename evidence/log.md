@@ -124,3 +124,15 @@ Started 13:03:08 +05:30. User approved solo branch rules, checked merge and prod
 - Inspected production at 1440px and 375px. Risk details hid the graph below the initial viewport. a3cf6c7 puts the graph beside a segmented meter, moves scoring rules into a disclosure and adds theme persistence, graph expansion and vertical mobile layout. No scoring changes.
 - Fixed phone node overlap, light-theme label contrast and a TypeScript title type error. Local tests passed 40/40. Production build and Edge smoke passed. Assertions include theme persistence, Escape to close, mobile node bounds and retained functionality. GitHub requests in smoke tests used mocked data.
 - Local production screenshots with sample data: [dark](dashboard.png), [light](light.png), [phone](mobile.png).
+
+## 016 · 2026-12-30 · Dashboard release verification
+
+14:05:12 +05:30. Continuation of session 015. [PR #3](https://github.com/Manish9383/DeployGuard/pull/3) passed [review](https://github.com/Manish9383/DeployGuard/actions/runs/52712641584) and [Chrome CI](https://github.com/Manish9383/DeployGuard/actions/runs/52712641565) before merge f34bddf. [Main tests](https://github.com/Manish9383/DeployGuard/actions/runs/52712747318) and [Pages release](https://github.com/Manish9383/DeployGuard/actions/runs/52712747251) succeeded. The upstream artifact dependency emitted a Node 20 deprecation warning. Edge verified the live site returned HTTP 200 and served index-CJP_Eyqh.js. Switched to light mode, expanded the graph, closed with Escape, verified 375px scroll width and 40 point sample score.
+
+
+## 017 · 2026-12-30 · Three analysis modes
+
+22:53:51 to 22:57:27 +05:30. Manish requested repository, PR and local project analysis with explanations. Codex used Git, TypeScript, Node, React and Edge. Usage counters pending export.
+
+- 1b10aad shares the worker between development and production. Repository mode pins the default branch commit. Local mode reads selected sources as text without uploading them. Both provide a filterable module map and per-file hypothetical risk. PR comparison retains its own scope.
+- A browser test exposed a tie between checkout.ts and payment.ts. Added a production-caller tie break, corrected a missing variable caught by TypeScript and reran verification. All 44 unit tests and production build passed. Edge verified mocked GitHub results, folder navigation, report contents and zero network requests during the warmed local folder scan. The seven-file example returned five affected files, including two tests. Limits and export privacy are documented in README.
