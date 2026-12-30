@@ -1,0 +1,89 @@
+{
+  "base": "4979afd4aea91dd15f62197aa01d90d06298e95d",
+  "head": "ddabdac27bfd152e9d1b3ee743a2e8d73b9c3109",
+  "changed": [
+    "src/review.mjs",
+    "test/review.test.mjs"
+  ],
+  "removed": [],
+  "risk": {
+    "version": 1,
+    "score": 10,
+    "level": "Low",
+    "partial": true,
+    "factors": [
+      {
+        "label": "Production callers",
+        "points": 0,
+        "detail": "0 unique · 5 each, max 25"
+      },
+      {
+        "label": "Import depth",
+        "points": 0,
+        "detail": "0 hops · 5 each, max 15"
+      },
+      {
+        "label": "Change size",
+        "points": 0,
+        "detail": "1 production files · 5 per extra, max 15"
+      },
+      {
+        "label": "Test gaps",
+        "points": 0,
+        "detail": "0 without a linked test · 10 each, max 20"
+      },
+      {
+        "label": "Sensitive paths",
+        "points": 0,
+        "detail": "0 matches · 15 if any"
+      },
+      {
+        "label": "Incomplete scan",
+        "points": 10,
+        "detail": "3 warnings, 0 skipped · 10 if any"
+      }
+    ],
+    "actions": [
+      "Check skipped changes and resolve scan warnings before relying on this score.",
+      "Run test/review.test.mjs."
+    ],
+    "roots": [
+      "src/review.mjs",
+      "test/review.test.mjs"
+    ],
+    "callers": [],
+    "depth": 0,
+    "missing": [],
+    "sensitive": [],
+    "tests": [
+      "test/review.test.mjs"
+    ]
+  },
+  "tests": [
+    "test/review.test.mjs"
+  ],
+  "former": [],
+  "warnings": [
+    {
+      "file": "web/main.tsx",
+      "line": 6,
+      "reason": "Unresolved: ./style.css"
+    },
+    {
+      "file": "web/main.tsx",
+      "line": 8,
+      "reason": "Unresolved: ./sample.json"
+    },
+    {
+      "file": "web/main.tsx",
+      "line": 27,
+      "reason": "Unresolved: ./demo.json"
+    }
+  ],
+  "comparison": {
+    "rows": [],
+    "issues": [],
+    "beforeWarnings": 3,
+    "afterWarnings": 3
+  }
+}
