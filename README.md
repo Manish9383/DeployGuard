@@ -45,3 +45,11 @@ After npm ci --ignore-scripts run npm run dev and open the printed URL. The stan
 4. Run npm test and npm run build. With Microsoft Edge installed, npm run smoke checks the production build.
 
 Inputs limited to 500 files and 2 MB. Graph limited to 40 affected files along shortest paths. Lists and export retain all results. No GitHub connection yet.
+
+## Public GitHub pull requests
+
+Run npm run dev or npm run build followed by npm run preview. Open the local URL, paste a canonical https://github.com/owner/repository/pull/123 link and choose Analyze PR. The example is https://github.com/sindresorhus/is/pull/217. Choose one changed file at a time. Other nodes can be explored as hypothetical changes. Export includes the head SHA and excluded paths.
+
+The local Vite middleware reads public metadata and blobs through api.github.com without credentials, checkout or execution. A static dist-only host cannot serve this endpoint. Keep this preview local. Each scan costs four API requests plus one per source. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. Head-only paths cannot show old callers of deleted or renamed files. Skipped paths are listed if at least one change is supported. No combined PR score.
+
+Run npm test for offline fixtures. Set LIVE_PR=1 for the optional live example check with npm run smoke after building (Edge and network required).

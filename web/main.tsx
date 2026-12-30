@@ -24,7 +24,21 @@ function validate(s:Scan){
   return s
 }
 
+type Pull = Scan & {sha:string,changed:string[],skipped:string[]}
 function App(){
+ const [pr,setPr]=useState<Pull|null>(null)
+ const [url,setUrl]=useState("https://github.com/sindresorhus/is/pull/217")
+ const [busy,setBusy]=useState(false)
+ async function inspect(){
+   setBusy(true);setError("")
+   try{
+     const response=await fetch("/api/pr?url="+encodeURIComponent(url.trim()),{headers:{"X-DeployGuard":"1"}})
+     const result=await response.json()
+     if(!response.ok)throw Error(result.error)
+     load(validate(result));setPr(result);select(result.changed[0])
+   }catch(e){setError((e instanceof Error?e.message:"GitHub unavailable.")+" Previous scan retained.")}
+   finally{setBusy(false)}
+ }
  const [scan,setScan]=useState<Scan>(sample)
  const [file,select]=useState("payment.ts")
  const [error,setError]=useState("")
@@ -43,7 +57,7 @@ function App(){
  const edges=tree.slice(1).map(p=>({id:end(p),source:p[p.length-2],target:end(p),
    style:{stroke:colors[kind(p)],strokeWidth:1.8},markerEnd:{type:MarkerType.ArrowClosed,color:colors[kind(p)]}}))
  function load(s:Scan){
-   setScan(s);select(Object.hasOwn(s.graph,"payment.ts")?"payment.ts":Object.keys(s.graph)[0]);setError("")
+   setPr(null);setScan(s);select(Object.hasOwn(s.graph,"payment.ts")?"payment.ts":Object.keys(s.graph)[0]);setError("")
  }
  async function open(f:File){
    try{
@@ -53,7 +67,7 @@ function App(){
  }
  function download(){
    const link=document.createElement("a")
-   link.href=URL.createObjectURL(new Blob([JSON.stringify({project:scan.name,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
+   link.href=URL.createObjectURL(new Blob([JSON.stringify({project:scan.name,commit:pr?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
    link.download="impact.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  function list(label:string,rows:string[][]){
@@ -64,15 +78,23 @@ function App(){
  }
  return <>
  <header><nav><ShieldCheck/>DeployGuard <i/> <span>Impact analysis</span><div className="grow"/>
- <button onClick={()=>load(sample)}><RotateCcw/>Sample</button>
- <button className="primary" onClick={()=>input.current?.click()}><FolderOpen/>Load scan</button>
+ <button disabled={busy} onClick={()=>load(sample)}><RotateCcw/>Sample</button>
+ <button disabled={busy} className="primary" onClick={()=>input.current?.click()}><FolderOpen/>Load scan</button>
  <input hidden type="file" ref={input} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value=""}}/></nav></header>
  <main><div className="bar"><div><div className="crumb"><GitBranch/>{scan.name} / {keys.length} files</div>
  <h1>Change impact</h1></div><button onClick={download}><Download/>Export report</button></div>
+ <form className="github" onSubmit={e=>{e.preventDefault();inspect()}}>
+ <label htmlFor="pr">Public GitHub PR</label>
+ <input id="pr" value={url} required disabled={busy} onChange={e=>setUrl(e.target.value)}/>
+ <button className="primary" disabled={busy}>{busy?"Scanning…":"Analyze PR"}</button>
+ </form>
+ {pr&&<section className="changes"><div>PR head · <code title={pr.sha}>{pr.sha.slice(0,10)}</code> · {pr.changed.length} supported changes · review one at a time</div>
+ {pr.changed.map(f=><button key={f} aria-pressed={file===f} onClick={()=>select(f)}>{f}</button>)}
+ {pr.skipped.length>0&&<details><summary>{pr.skipped.length} changes excluded</summary>{pr.skipped.map(s=><p key={s}>{s}</p>)}</details>}</section>}
  {error&&<p role="alert">{error}</p>}
  {!!scan.warnings.length&&<details open><summary>Partial results · {scan.warnings.length} warnings</summary>
  {scan.warnings.map((w,i)=><p key={i}>{w.file}:{w.line} {w.reason}</p>)}</details>}
- <div className="stats"><label>Changed file<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></label>
+ <div className="stats"><label>{pr?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></label>
  <div><Files/>Affected files<b>{paths.length}</b></div><div><Network/>Production callers<b>{callers.length}</b></div><div><FlaskConical/>Tests to run<b>{tests.length}</b></div></div>
  <div className="grid"><section><h2>Impact graph</h2>
  <div className="map"><ReactFlow key={JSON.stringify(tree)} nodes={nodes} edges={edges} fitView fitViewOptions={{padding:0.14,maxZoom:1.1}} nodesDraggable={false} nodesConnectable={false} minZoom={0.04} onNodeClick={(_,n)=>select(n.id)} colorMode="dark">
