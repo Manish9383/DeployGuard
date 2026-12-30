@@ -1,0 +1,125 @@
+{
+  "base": "e7f6e6fd4974342c34f1a6338e94e32c657c3441",
+  "head": "229304f8dc9be5c166977d23eb387255bd86d03e",
+  "changed": [
+    "checks/browser.cjs",
+    "src/analyze.js",
+    "src/cli.js",
+    "src/github.js",
+    "src/review.mjs",
+    "test/analyze.test.js",
+    "test/github.test.js",
+    "test/review.test.mjs",
+    "web/main.tsx"
+  ],
+  "removed": [],
+  "risk": {
+    "version": 1,
+    "score": 65,
+    "level": "High",
+    "partial": true,
+    "factors": [
+      {
+        "label": "Production callers",
+        "points": 15,
+        "detail": "3 unique · 5 each, max 25"
+      },
+      {
+        "label": "Import depth",
+        "points": 5,
+        "detail": "1 hops · 5 each, max 15"
+      },
+      {
+        "label": "Change size",
+        "points": 15,
+        "detail": "6 production files · 5 per extra, max 15"
+      },
+      {
+        "label": "Test gaps",
+        "points": 20,
+        "detail": "3 without a linked test · 10 each, max 20"
+      },
+      {
+        "label": "Sensitive paths",
+        "points": 0,
+        "detail": "0 matches · 15 if any"
+      },
+      {
+        "label": "Incomplete scan",
+        "points": 10,
+        "detail": "3 warnings, 0 skipped · 10 if any"
+      }
+    ],
+    "actions": [
+      "Check skipped changes and resolve scan warnings before relying on this score.",
+      "Verify test coverage for checks/browser.cjs, src/cli.js, web/main.tsx.",
+      "Run test/analyze.test.js, test/compare.test.js, test/github.test.js, test/review.test.mjs."
+    ],
+    "roots": [
+      "checks/browser.cjs",
+      "src/analyze.js",
+      "src/cli.js",
+      "src/github.js",
+      "src/review.mjs",
+      "test/analyze.test.js",
+      "test/github.test.js",
+      "test/review.test.mjs",
+      "web/main.tsx"
+    ],
+    "callers": [
+      "src/compare.js",
+      "src/local-compare.js",
+      "src/report.js"
+    ],
+    "depth": 1,
+    "missing": [
+      "checks/browser.cjs",
+      "src/cli.js",
+      "web/main.tsx"
+    ],
+    "sensitive": [],
+    "tests": [
+      "test/analyze.test.js",
+      "test/compare.test.js",
+      "test/github.test.js",
+      "test/review.test.mjs"
+    ]
+  },
+  "tests": [
+    "test/analyze.test.js",
+    "test/github.test.js",
+    "test/review.test.mjs",
+    "test/compare.test.js"
+  ],
+  "former": [],
+  "warnings": [
+    {
+      "file": "web/main.tsx",
+      "line": 6,
+      "reason": "Unresolved: ./style.css"
+    },
+    {
+      "file": "web/main.tsx",
+      "line": 8,
+      "reason": "Unresolved: ./sample.json"
+    },
+    {
+      "file": "web/main.tsx",
+      "line": 27,
+      "reason": "Unresolved: ./demo.json"
+    }
+  ],
+  "comparison": {
+    "rows": [
+      {
+        "kind": "Import",
+        "item": "src/cli.js → web/risk.mjs",
+        "from": "—",
+        "to": "Resolved"
+      }
+    ],
+    "issues": [],
+    "beforeWarnings": 3,
+    "afterWarnings": 3
+  }
+}
