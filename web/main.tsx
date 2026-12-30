@@ -45,9 +45,16 @@ function App(){
    setBusy(true);setError("")
    try{
      const response=await fetch("/api/pr?url="+encodeURIComponent(url.trim()),{headers:{"X-DeployGuard":"1"}})
+     if(!response.headers.get("content-type")?.includes("application/json"))
+       throw Error("GitHub analysis needs the DeployGuard server. Use Offline comparison or load a scan.")
      const result=await response.json()
      if(!response.ok)throw Error(result.error)
-     if(result.changed.length)load(validate(result));setPr(result);setError("");select(result.changed[0]??file)
+     if(result.changed.length){
+       load(validate(result))
+       select(result.changed[0])
+     }
+     setPr(result)
+     setError("")
    }catch(e){setError((e instanceof Error?e.message:"GitHub unavailable.")+" Previous scan retained.")}
    finally{setBusy(false)}
  }
@@ -60,7 +67,7 @@ function App(){
  const only=pr&&pr.changed.length===0
  const comparison=pr?.comparison??(scan===demo?demo.comparison:undefined)
  const scope=pr?"Supported PR changes":"Selected file"
- const paths=window.deployImpact(scan.graph,file)
+ const paths=React.useMemo(()=>window.deployImpact(scan.graph,file),[scan,file])
  const tests=paths.filter(p=>test(end(p)))
  const callers=paths.filter(p=>!test(end(p)))
  const tree=[[file],...paths.slice(0,40)]
