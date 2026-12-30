@@ -50,7 +50,7 @@ Inputs limited to 500 files and 2 MB. Graph limited to 40 affected files along s
 
 Run npm run dev or npm run build followed by npm run preview. Open the local URL, paste a canonical https://github.com/owner/repository/pull/123 link and choose Analyze PR. The example is https://github.com/sindresorhus/is/pull/217. Choose one changed file at a time. Other nodes can be explored as hypothetical changes. Export includes the head SHA and excluded paths.
 
-The local Vite middleware reads public metadata and blobs through api.github.com without credentials, checkout or execution. A static dist-only host cannot serve this endpoint. Keep this preview local. Each scan costs four API requests plus one per source. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. Head-only paths cannot show old callers of deleted or renamed files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
+The local Vite middleware reads public metadata and blobs through api.github.com without credentials, checkout or execution. A static dist-only host cannot serve this endpoint. Keep this preview local. A fresh scan uses six metadata requests plus one per distinct source blob across both snapshots. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. The risk graph is head-only. The comparison also reports former callers for deleted files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
 
 Run npm test for offline fixtures. Set LIVE_PR=1 for the optional live example check with npm run smoke after building (Edge and network required).
 
@@ -70,3 +70,11 @@ The local score covers one selection. For a PR, the score covers supported chang
 Low 0–24, Moderate 25–49, High 50–74, Critical 75–100. These are initial design choices for review prioritization. They have no statistical calibration. Zero means no rule fired. It does not authorize release. Inspect excluded paths manually. A missing edge or misclassified test can hide risk. Static reachability cannot establish assertions or coverage.
 
 Tests include test/spec basenames or suffixes and __tests__ directories. Sensitive tokens include auth, authentication, payment(s), billing, permission(s), checkout and refund(s) delimited by slash, underscore, dot or hyphen. Review these defaults against the project domain before use.
+
+## Compare revisions
+
+Choose Offline comparison for a synthetic checkout example. Currency becomes mandatory and checkout.ts and refund.ts still supply one argument. Export report includes the comparison. For small local projects run npm run compare -- path/to/before path/to/after to print JSON in the terminal. This command reads source as text. Do not include private data in shared reports.
+
+Analyze PR compares the GitHub merge base with the head SHA. The local server keeps up to eight successful reports for ten minutes. Cached scans may lag a pushed commit. Source limits apply per snapshot. Anonymous quota can be insufficient for both snapshots. When usage is exhausted, wait for the reset displayed in IST. Checking the quota does not restore it.
+
+The table compares resolved imports, module exports, callable signatures and transitive callers of modified or removed files. Renames appear as removal and addition. TypeScript checks virtual files without project configuration, installed packages or standard libraries. Selected missing imports, argument count and type errors are matched by file, diagnostic code and message against the prior snapshot. Findings can miss changes and produce false positives. Internal function bodies are not compared. The score remains a separate head-only heuristic. Deletion-only PRs show comparison results without a score.

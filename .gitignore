@@ -5,3 +5,4 @@ coverage/
 dist/
 scan.json
 web/sample.json
+web/demo.json

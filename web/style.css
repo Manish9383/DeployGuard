@@ -38,3 +38,9 @@ p,details{margin:18px 0}section p{padding:0 18px}summary{cursor:pointer}[role=al
 .risk details summary{color:#d4e1f0}
 @media(max-width:900px){.risk{grid-template-columns:100%}.factors{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:500px){.factors{grid-template-columns:1fr}.risk{padding:14px}}
+.diff{margin-bottom:20px}.diff p,.finding{margin:12px 20px;overflow-wrap:anywhere}.finding{color:#ffba86}
+.finding code{display:inline-block;margin-right:10px}.scroll{overflow:auto}
+.diff table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:540px}
+.diff td,.diff th{padding:12px 19px;text-align:left;border-top:1px solid #283749;overflow-wrap:anywhere;vertical-align:top}
+.diff td code{display:block;color:#a7b8cd}.diff td:nth-child(2){color:#ffb9af;background:#211e29}
+.diff td:last-child{color:#83e8c7;background:#0e2528}

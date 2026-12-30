@@ -24,7 +24,19 @@ function validate(s:Scan){
   return s
 }
 
-type Pull = Scan & {sha:string,changed:string[],skipped:string[]}
+import demo from "./demo.json"
+type Comparison=typeof demo.comparison
+function Diff({data}:{data:Comparison}){
+ return <section className="diff">
+ <h2>Before vs after <em>{data.issues.length} new diagnostics</em></h2>
+ <p>Scan warnings · {data.beforeWarnings} before / {data.afterWarnings} after. Review these findings separately from the risk score.</p>
+ {data.issues.map((d,i)=><div key={i} className="finding"><code>{d.file}:{d.line} · TS{d.code}</code> {d.message}</div>)}
+ <div className="scroll"><table><thead><tr><th>Change</th><th>Before</th><th>After</th></tr></thead>
+ <tbody>{data.rows.map((r,i)=><tr key={i}><td>{r.kind}<code>{r.item}</code></td><td>{r.from}</td><td>{r.to}</td></tr>)}</tbody></table></div>
+ {!data.rows.length&&<p>No tracked structural changes detected.</p>}
+ </section>
+}
+type Pull = Scan & {ancestor:string,comparison:Comparison,scanned:string,cached?:boolean,sha:string,changed:string[],skipped:string[]}
 function App(){
  const [pr,setPr]=useState<Pull|null>(null)
  const [url,setUrl]=useState("https://github.com/sindresorhus/is/pull/217")
@@ -35,7 +47,7 @@ function App(){
      const response=await fetch("/api/pr?url="+encodeURIComponent(url.trim()),{headers:{"X-DeployGuard":"1"}})
      const result=await response.json()
      if(!response.ok)throw Error(result.error)
-     load(validate(result));setPr(result);select(result.changed[0])
+     if(result.changed.length)load(validate(result));setPr(result);setError("");select(result.changed[0]??file)
    }catch(e){setError((e instanceof Error?e.message:"GitHub unavailable.")+" Previous scan retained.")}
    finally{setBusy(false)}
  }
@@ -45,6 +57,8 @@ function App(){
  const input=useRef<HTMLInputElement>(null)
  const keys=Object.keys(scan.graph)
  const risk=React.useMemo(()=>assess(scan.graph,pr?.changed??[file],scan.warnings.length,pr?.skipped.length??0,window.deployImpact),[scan,pr,file])
+ const only=pr&&pr.changed.length===0
+ const comparison=pr?.comparison??(scan===demo?demo.comparison:undefined)
  const scope=pr?"Supported PR changes":"Selected file"
  const paths=window.deployImpact(scan.graph,file)
  const tests=paths.filter(p=>test(end(p)))
@@ -69,7 +83,7 @@ function App(){
  }
  function download(){
    const link=document.createElement("a")
-   link.href=URL.createObjectURL(new Blob([JSON.stringify({project:scan.name,risk:{...risk,scope},commit:pr?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(only?pr:{comparison,ancestor:pr?.ancestor,project:scan.name,risk:{...risk,scope},commit:pr?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
    link.download="impact.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  function list(label:string,rows:string[][]){
@@ -83,17 +97,20 @@ function App(){
  <button disabled={busy} onClick={()=>load(sample)}><RotateCcw/>Sample</button>
  <button disabled={busy} className="primary" onClick={()=>input.current?.click()}><FolderOpen/>Load scan</button>
  <input hidden type="file" ref={input} accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)open(f);e.target.value=""}}/></nav></header>
- <main><div className="bar"><div><div className="crumb"><GitBranch/>{scan.name} / {keys.length} files</div>
+ <main><div className="bar"><div><div className="crumb"><GitBranch/>{pr?.name??scan.name} / {Object.keys(pr?.graph??scan.graph).length} files</div>
  <h1>Change impact</h1></div><button onClick={download}><Download/>Export report</button></div>
  <form className="github" onSubmit={e=>{e.preventDefault();inspect()}}>
  <label htmlFor="pr">Public GitHub PR</label>
  <input id="pr" value={url} required disabled={busy} onChange={e=>setUrl(e.target.value)}/>
  <button className="primary" disabled={busy}>{busy?"Scanning…":"Analyze PR"}</button>
+ <button type="button" disabled={busy} onClick={()=>load(demo)}>Offline comparison</button>
  </form>
- {pr&&<section className="changes"><div>PR head · <code title={pr.sha}>{pr.sha.slice(0,10)}</code> · {pr.changed.length} supported changes · review one at a time</div>
+ {pr&&<section className="changes"><div>{pr.cached?"Cached · ":""}{new Date(pr.scanned).toLocaleString()} · Merge base {pr.ancestor.slice(0,10)} → PR head · <code title={pr.sha}>{pr.sha.slice(0,10)}</code> · {pr.changed.length} supported changes · review one at a time</div>
  {pr.changed.map(f=><button key={f} aria-pressed={file===f} onClick={()=>select(f)}>{f}</button>)}
  {pr.skipped.length>0&&<details><summary>{pr.skipped.length} changes excluded</summary>{pr.skipped.map(s=><p key={s}>{s}</p>)}</details>}</section>}
  {error&&<p role="alert">{error}</p>}
+ {comparison&&<Diff data={comparison}/>}
+ {only?<p>No supported changed files remain at the head. Only the comparison is available.</p>:<>
  {!!scan.warnings.length&&<details open><summary>Partial results · {scan.warnings.length} warnings</summary>
  {scan.warnings.map((w,i)=><p key={i}>{w.file}:{w.line} {w.reason}</p>)}</details>}
  <div className="stats"><label>{pr?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></label>
@@ -119,6 +136,6 @@ function App(){
  </section><aside>{list("Affected modules",callers)}{list("Recommended tests",tests)}</aside></div>
  <p>{paths.length>40?"Graph limited to the first 40 affected files. ":""}Select a node to trace its callers. Arrows show shortest import paths. Test suggestions do not confirm coverage.</p>
  <details><summary>How to load your own scan</summary><p>Run <code>npm run scan -- examples/checkout</code> from DeployGuard with your source folder in place of examples/checkout. Choose Load scan and select scan.json. The file stays in this browser.</p></details>
- </main></>
+ </>} </main></>
 }
 createRoot(document.getElementById("root")!).render(<App/>)

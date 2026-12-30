@@ -8,7 +8,8 @@
     "build": "node src/report.js examples/checkout web/sample.json && tsc && vite build",
     "scan": "node src/report.js",
     "preview": "vite preview",
-    "smoke": "node checks/browser.cjs"
+    "smoke": "node checks/browser.cjs",
+    "compare": "node src/local-compare.js"
   },
   "dependencies": {
     "@types/react": "^19.3.4",
