@@ -18,3 +18,7 @@ Start with a synthetic checkout module graph. Select one changed module and show
 ## Decisions
 
 Use Node 22, browser modules and the built-in test runner for the first slice. Reverse imports once and search breadth-first for shortest explanations. Keep analysis independent of rendering so a parser can replace the fixture. Defer accounts, storage and AI summaries until reviewers can trust the paths.
+
+## Run locally
+
+Open public/index.html directly in a browser. No install or credentials required. Choose payment.ts (2 direct production callers, 1 indirect production caller and 2 tests), then profile.ts (empty). Counts separate test files from production callers. Run npm test from this directory with Node 22. Only the bundled fixture is supported today.
