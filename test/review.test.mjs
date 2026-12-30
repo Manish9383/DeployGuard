@@ -25,3 +25,23 @@ test("changed module tests are included and Markdown cannot add headings",()=>{
   assert.deepEqual(report.tests,[file])
   assert.doesNotMatch(render(report),/\n# heading/)
 })
+
+test("summary separates affected production callers from test suggestions",()=>{
+  const base=new Map([...old,["billing.ts",'import {pay} from "./a"; pay(5)']])
+  const report=review(base,new Map(base).set("a.ts","export function pay(x:number){return x}"))
+  const summary=render(report)
+  assert.deepEqual(report.risk.callers,["billing.ts"])
+  assert.match(summary,/### Affected production callers\s+- `billing\.ts`\s+### Suggested tests\s+- `a\.test\.ts`/)
+})
+test("deleted modules keep former production callers separate from tests",()=>{
+  const base=new Map([...old,["billing.ts",'import {pay} from "./a"; pay(5)']])
+  const next=new Map(base)
+  next.delete("a.ts")
+  const summary=render(review(base,next))
+  assert.match(summary,/Former production callers\s+- `billing\.ts → a\.ts`\s+### Suggested tests\s+- `a\.test\.ts`/)
+})
+test("a shared production caller appears once even with two changed roots",()=>{
+  const base=new Map([["a.ts","export {}"],["b.ts","export {}"],["c.ts",'import "./a"; import "./b"']])
+  const report=review(base,new Map(base).set("a.ts","export const a=1").set("b.ts","export const b=2"))
+  assert.deepEqual(report.risk.callers,["c.ts"])
+})

@@ -87,3 +87,16 @@ At 12:51 IST verified [first hosted review](https://github.com/Manish9383/Deploy
 Verified 12:52:39 +05:30. Fix 4979afd passed [main CI](https://github.com/Manish9383/DeployGuard/actions/runs/52702293572). PR head ddabdac includes the fix and caller summary regression test. All 36 local feature tests passed. GitHub reported success for [PR tests and build](https://github.com/Manish9383/DeployGuard/actions/runs/52702307524), [branch tests](https://github.com/Manish9383/DeployGuard/actions/runs/52702300221) and [DeployGuard review](https://github.com/Manish9383/DeployGuard/actions/runs/52702307480).
 
 Downloaded the [hosted report](pr-1-report.json) and verified deep equality with the local comparison. Two source files changed, one suggested test, zero new tracked diagnostics, 10/100 with three unresolved asset imports. The reviewer ran from main. The proposed summary enhancement is covered by tests on the PR branch and will apply to subsequent reviews after merge. PR #1 left open. Public GitHub repository verified. Web app deployment remains separate.
+
+## 012 · 2026-12-30 · Dedicated review and release checks
+
+Started 12:54:44 +05:30. User requested PR #1 review, fixes, branch protection guidance and ongoing evidence. GPT-6 based Codex, exact effort and tokens unavailable. Used Git, GitHub CLI, PowerShell, Node, Vite and Edge. Reviewed ddabdac against main e7f6e6f. Confirmed the branch was unprotected and two jobs shared the test check name.
+
+- a8608bb separates test suggestions from former production callers on deletion, tests shared callers, and aligns module extension handling in the CLI, Git snapshots and GitHub scans. Added .mjs and .cjs resolution to .mts and .cts.
+- 69af112 updates checkout and setup-node, runs the build and offline Chrome checks on PRs and main pushes, fails on uncaught browser errors, and offers recovery when the GitHub endpoint is absent.
+- Local verification: 40 tests passed, Vite production build passed with dependency directive warnings, Edge smoke passed including 375px and offline recovery. Local review of 69af112 scored 65/100, nine changed sources and no new selected diagnostics. The three warnings are style.css and generated sample/demo JSON imports. Static linkage misses CLI subprocess and browser checks. These were exercised separately.
+- Deployment decision: keep the API on loopback. A static host can serve offline functionality but cannot serve the GitHub endpoint. The preview middleware is not a public production backend. Live GitHub comparison still requires separate verification. See [PR checks](https://github.com/Manish9383/DeployGuard/pull/1/checks) for hosted results. No self-approval or merge.
+
+### Hosted review verification · 12:59 IST
+
+GitHub completed [test and production build](https://github.com/Manish9383/DeployGuard/actions/runs/52703258241) and [read-only review](https://github.com/Manish9383/DeployGuard/actions/runs/52703258136) successfully on 229304f. Verified the Chrome step succeeded. The [downloaded report](pr-1-engineering-review.json) matched the local score of 65, zero new tracked diagnostics, three asset warnings and four suggested suites. GitHub used the reviewer from main. PR tests exercised the updated reviewer. No production release or independent human approval claimed.

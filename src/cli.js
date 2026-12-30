@@ -1,4 +1,5 @@
 const { analyze, readSources } = require("./analyze");
+const { isTest } = require("../web/risk.mjs");
 const { impact } = require("../public/impact");
 const [root, changed] = process.argv.slice(2);
 try {
@@ -12,7 +13,7 @@ try {
     const paths = impact(graph, changed.replaceAll("\\", "/"));
     for (const chain of paths) console.log(chain.join(" -> "));
     console.log(paths.length, "affected files, including",
-      paths.filter(p => /\.(test|spec)\.[jt]sx?$/.test(p.at(-1))).length, "test files");
+      paths.filter(p => isTest(p.at(-1))).length, "test files");
   }
 } catch (error) {
   console.error(error.message);

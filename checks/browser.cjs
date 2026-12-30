@@ -5,10 +5,11 @@ async function run(){
  const server=await preview({preview:{host:"127.0.0.1",port:4174,open:false}})
  let browser
  try{
-  browser=await chromium.launch({channel:"msedge"})
+  browser=await chromium.launch({channel:process.env.SMOKE_BROWSER || "msedge"})
   const page=await browser.newPage()
   page.setDefaultTimeout(6000)
-  page.on("pageerror",e=>console.error(e))
+  const errors=[]
+  page.on("pageerror",e=>errors.push(e.message))
   await page.goto(server.resolvedUrls.local[0])
   await page.waitForSelector(".react-flow__edge")
   const counts=async()=>page.locator(".stats b").allTextContents()
@@ -54,12 +55,17 @@ async function run(){
   await page.getByText("Analyze PR").click()
   await page.getByText(/Quota resets/).waitFor()
   assert.equal(await page.locator(".finding").count(),2)
+  await page.route("**/api/pr?*",route=>route.fulfill({contentType:"text/html",body:"<html></html>"}))
+  await page.getByText("Analyze PR").click()
+  await page.getByText(/needs the DeployGuard server/).waitFor()
+  assert.equal(await page.locator(".finding").count(),2)
   const upload=data=>page.locator("input[type=file]").setInputFiles({name:"scan.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))})
   await upload({name:"example",graph:{"a.ts":[]},warnings:[{file:"a.ts",line:1,reason:"Unresolved: ./x"}]})
   await page.getByText(/Partial results/).waitFor()
   assert.equal(await points(),"20");await upload({})
   await page.getByRole("alert").waitFor()
   assert.equal(await page.locator("select").inputValue(),"a.ts")
+  assert.deepEqual(errors,[])
   console.log("PASS graph, export, isolated file, mobile width, navigation, warnings and invalid scan")
  }finally{await browser?.close();server.httpServer.close()}
 }

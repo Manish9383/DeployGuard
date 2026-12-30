@@ -34,3 +34,12 @@ test("unchanged blobs fetched once across snapshots",async()=>{
  assert.equal(count,1);
  assert.deepEqual(report.comparison.rows,[]);
 });
+test("GitHub snapshots include .mjs changes like local review",async()=>{
+  const run=mock()
+  const result=await github(link,async url=>{
+    const response=await run(url)
+    return new Response((await response.text()).replaceAll("a.ts","a.mjs"))
+  })
+  assert.deepEqual(result.changed,["a.mjs"])
+  assert.deepEqual(result.graph,{"a.mjs":[]})
+})

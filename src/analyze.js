@@ -3,6 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const extensions = [".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs", ".cts", ".mts"];
 
+function isSource(file) { return extensions.includes(path.extname(file)); }
+
 function readSources(root) {
   const files = new Map();
   function visit(dir) {
@@ -10,7 +12,7 @@ function readSources(root) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         if (![".git","node_modules","dist","build","coverage",".next"].includes(entry.name)) visit(full);
-      } else if (entry.isFile() && extensions.includes(path.extname(full))) {
+      } else if (entry.isFile() && isSource(full)) {
         const key = path.relative(root, full).split(path.sep).join("/");
         files.set(key, fs.readFileSync(full, "utf8"));
       }
@@ -23,6 +25,7 @@ function readSources(root) {
 function resolve(files, file, spec) {
   const base = path.posix.join(path.posix.dirname(file), spec);
   const candidates = [base];
+  if (/\.[mc]js$/.test(base)) candidates.push(base.slice(0,-2)+"ts");
   if (/\.jsx?$/.test(base)) candidates.push(base.replace(/\.jsx?$/, ".ts"), base.replace(/\.jsx?$/, ".tsx"));
   for (const ext of extensions) candidates.push(base + ext);
   for (const ext of extensions) candidates.push(path.posix.join(base, "index" + ext));
@@ -56,4 +59,4 @@ function analyze(files) {
   }
   return {graph, warnings};
 }
-module.exports = {analyze, readSources};
+module.exports = {analyze, readSources, isSource};

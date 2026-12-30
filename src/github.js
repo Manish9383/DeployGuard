@@ -1,4 +1,4 @@
-const {analyze} = require("./analyze");
+const {analyze,isSource} = require("./analyze");
 
 const {compare}=require("./compare");
 const cache=new Map();
@@ -48,7 +48,7 @@ async function github(input, request = fetch) {
   async function sourcesAt(id){
     const tree=await get("/git/trees/"+id+"?recursive=1");
     if(tree.truncated) throw Error("Incomplete repository tree. Choose a smaller project.");
-    const sources=tree.tree.filter(f=>f.type==="blob" && f.mode!=="120000" && /\.[jt]sx?$/.test(f.path)
+    const sources=tree.tree.filter(f=>f.type==="blob" && f.mode!=="120000" && isSource(f.path)
       && !/(^|\/)(node_modules|dist|build|coverage|\.next)\//.test(f.path));
     if(sources.length>40 || sources.some(f=>f.size>250000) || sources.reduce((n,f)=>n+f.size,0)>1500000)
       throw Error("Choose a smaller project (40 source files, 250 KB each, 1.5 MB total).");
