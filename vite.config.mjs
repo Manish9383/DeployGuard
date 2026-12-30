@@ -19,4 +19,4 @@ function install(server) {
     } finally { busy=false }
   })
 }
-export default {publicDir:false,server:{host:"127.0.0.1"},plugins:[{name:"github",configureServer:install,configurePreviewServer:install}]}
+export default {base:"./",publicDir:false,server:{host:"127.0.0.1"},plugins:[{name:"github",configureServer:install,configurePreviewServer:install}]}

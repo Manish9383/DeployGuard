@@ -1,11 +1,12 @@
 const ts = require("typescript");
-const fs = require("node:fs");
+
 const path = require("node:path");
 const extensions = [".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs", ".cts", ".mts"];
 
 function isSource(file) { return extensions.includes(path.extname(file)); }
 
 function readSources(root) {
+  const fs = require("node:fs");
   const files = new Map();
   function visit(dir) {
     for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
