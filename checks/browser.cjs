@@ -112,7 +112,24 @@ async function run(){
   const choosing=page.waitForEvent("filechooser")
   await page.getByRole("button",{name:"Choose folder"}).click()
   const chooser=await choosing
-  await chooser.setFiles(require("path").resolve("examples/checkout"),{timeout:20000})
+  if(process.platform==="linux"){
+    // Hosted Chrome stalls when Playwright enumerates directories. Supply the same
+    // browser File objects after confirming the visible button opens the chooser.
+    const fs=require("node:fs")
+    const entries=fs.readdirSync("examples/checkout").map(name=>[name,fs.readFileSync("examples/checkout/"+name,"utf8")])
+    await chooser.element().evaluate((input,entries)=>{
+      const items=new DataTransfer()
+      for(const [name,text] of entries){
+        const file=new File([text],name)
+        Object.defineProperty(file,"webkitRelativePath",{value:"checkout/"+name})
+        items.items.add(file)
+      }
+      input.files=items.files
+      input.dispatchEvent(new Event("change",{bubbles:true}))
+    },entries)
+  }else{
+    await chooser.setFiles(require("path").resolve("examples/checkout"),{timeout:20000})
+  }
   await page.getByText(/Local folder/).waitFor()
   assert.deepEqual(await counts(),["5","3","2"])
   assert.deepEqual(requests,[])

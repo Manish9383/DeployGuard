@@ -136,3 +136,7 @@ Started 13:03:08 +05:30. User approved solo branch rules, checked merge and prod
 
 - 1b10aad shares the worker between development and production. Repository mode pins the default branch commit. Local mode reads selected sources as text without uploading them. Both provide a filterable module map and per-file hypothetical risk. PR comparison retains its own scope.
 - A browser test exposed a tie between checkout.ts and payment.ts. Added a production-caller tie break, corrected a missing variable caught by TypeScript and reran verification. All 44 unit tests and production build passed. Edge verified mocked GitHub results, folder navigation, report contents and zero network requests during the warmed local folder scan. The seven-file example returned five affected files, including two tests. Limits and export privacy are documented in README.
+
+### Folder picker verification
+
+Windows Edge passed with a real folder selected through the native chooser. GitHub-hosted Linux Chrome timed out at Playwright directory assignment in runs 52802496908 and 52802744486. The Linux test opens the chooser then simulates the selection with browser File objects from the same synthetic checkout fixture. It exercises the change handler, worker, graph, export and network assertion. Native folder assignment on Linux is not verified.
