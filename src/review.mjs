@@ -1,7 +1,7 @@
 import {execFileSync} from "node:child_process"
 import {appendFileSync,writeFileSync} from "node:fs"
 import {pathToFileURL} from "node:url"
-import {analyze} from "./analyze.js"
+import {analyze,isSource} from "./analyze.js"
 import {compare} from "./compare.js"
 import {impact} from "../public/impact.js"
 import {assess,isTest} from "../web/risk.mjs"
@@ -16,7 +16,7 @@ function snapshot(sha){
     const [info,...parts]=record.split("\t")
     const [mode,,id,size]=info.split(/\s+/)
     const path=parts.join("\t")
-    if(!/^100/.test(mode)||!(/\.[cm]?[jt]sx?$/.test(path))||/(^|\/)(node_modules|dist|build|coverage|\.next)\//.test(path))continue
+    if(!/^100/.test(mode)||!isSource(path)||/(^|\/)(node_modules|dist|build|coverage|\.next)\//.test(path))continue
     bytes+=Number(size)
     if(files.size>=500||Number(size)>500000||bytes>5000000)throw Error("Review limit exceeded: 500 sources, 500 KB each, 5 MB per revision.")
     files.set(path,git("cat-file","blob",id))
@@ -54,7 +54,8 @@ export function render(r){
   }
   section("New diagnostics",c.issues.map(i=>i.file+":"+i.line+" TS"+i.code+" "+i.message))
   section("Changes",r.changed)
-  section("Removed files and former callers",r.former.map(f=>f.file+" ← "+(f.callers.join(", ")||"none")))
+  section("Removed files",r.removed)
+  section("Former production callers",r.former.flatMap(f=>f.callers.filter(x=>!isTest(x)).map(x=>x+" → "+f.file)))
   section("Affected production callers",risk?.callers??[])
   section("Suggested tests",r.tests)
   section("Score breakdown",risk?.factors.map(f=>f.label+" +"+f.points+" · "+f.detail)??[])

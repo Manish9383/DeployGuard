@@ -40,3 +40,8 @@ test("literal CommonJS calls resolve without running modules or following comput
   assert.deepEqual(r.graph["a.js"],["lib.cjs"]);
   assert.deepEqual(r.warnings,[]);
 });
+test("explicit ESM and CommonJS runtime extensions map to TypeScript sources",()=>{
+  const r=scan({"a.mjs":'import "./pay.mjs";require("./bill.cjs")',"pay.mts":"","bill.cts":""})
+  assert.deepEqual(r.graph["a.mjs"],["pay.mts","bill.cts"])
+  assert.deepEqual(r.warnings,[])
+})
