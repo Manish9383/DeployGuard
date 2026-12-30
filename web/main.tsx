@@ -11,7 +11,7 @@ type Graph=Record<string,string[]>
 type Scan={name:string,graph:Graph,warnings:{file:string,line:number,reason:string}[]}
 declare global {interface Window {deployImpact:(g:Graph,f:string)=>string[][]}}
 const end=(p:string[])=>p[p.length-1]
-const test=(s:string)=>/\.(test|spec)\.[jt]sx?$/.test(s)
+import {assess,isTest as test} from "./risk.mjs"
 const kind=(p:string[])=>p.length===1?"changed":test(end(p))?"test":p.length===2?"direct":"indirect"
 const colors={changed:"#5be3be",direct:"#81abff",indirect:"#f2b773",test:"#c29aff"}
 
@@ -44,6 +44,8 @@ function App(){
  const [error,setError]=useState("")
  const input=useRef<HTMLInputElement>(null)
  const keys=Object.keys(scan.graph)
+ const risk=React.useMemo(()=>assess(scan.graph,pr?.changed??[file],scan.warnings.length,pr?.skipped.length??0,window.deployImpact),[scan,pr,file])
+ const scope=pr?"Supported PR changes":"Selected file"
  const paths=window.deployImpact(scan.graph,file)
  const tests=paths.filter(p=>test(end(p)))
  const callers=paths.filter(p=>!test(end(p)))
@@ -67,7 +69,7 @@ function App(){
  }
  function download(){
    const link=document.createElement("a")
-   link.href=URL.createObjectURL(new Blob([JSON.stringify({project:scan.name,commit:pr?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
+   link.href=URL.createObjectURL(new Blob([JSON.stringify({project:scan.name,risk:{...risk,scope},commit:pr?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
    link.download="impact.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  function list(label:string,rows:string[][]){
@@ -96,6 +98,20 @@ function App(){
  {scan.warnings.map((w,i)=><p key={i}>{w.file}:{w.line} {w.reason}</p>)}</details>}
  <div className="stats"><label>{pr?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></label>
  <div><Files/>Affected files<b>{paths.length}</b></div><div><Network/>Production callers<b>{callers.length}</b></div><div><FlaskConical/>Tests to run<b>{tests.length}</b></div></div>
+ <section className={"risk "+risk.level}>
+ <div className="rating" aria-live="polite">
+ <div>Deployment risk · {scope}</div>
+ <div><strong data-score>{risk.score}</strong> / 100 <span>{risk.level}</span></div>
+ <progress max="100" value={risk.score}/>
+ <div>{risk.partial?"Partial scan · ":""}Review priority only · v1</div>
+ </div>
+ <div className="factors">{risk.factors.map(f=><div key={f.label}><div>{f.label} <b>+{f.points}</b></div><div>{f.detail}</div></div>)}</div>
+ <details open><summary>Recommended actions</summary>
+ <ul>{risk.actions.map(a=><li key={a}>{a}</li>)}</ul>
+ <div>Low 0–24 · Moderate 25–49 · High 50–74 · Critical 75–100. Points are not a failure probability. Sensitive paths use filename keywords. Linked tests do not prove coverage.</div>
+ </details>
+ </section>
+ {pr&&<h2>Focused file · {file}</h2>}
  <div className="grid"><section><h2>Impact graph</h2>
  <div className="map"><ReactFlow key={JSON.stringify(tree)} nodes={nodes} edges={edges} fitView fitViewOptions={{padding:0.14,maxZoom:1.1}} nodesDraggable={false} nodesConnectable={false} minZoom={0.04} onNodeClick={(_,n)=>select(n.id)} colorMode="dark">
  <Background gap={20} color="#364353"/><Controls showInteractive={false}/></ReactFlow></div>

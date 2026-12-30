@@ -50,6 +50,23 @@ Inputs limited to 500 files and 2 MB. Graph limited to 40 affected files along s
 
 Run npm run dev or npm run build followed by npm run preview. Open the local URL, paste a canonical https://github.com/owner/repository/pull/123 link and choose Analyze PR. The example is https://github.com/sindresorhus/is/pull/217. Choose one changed file at a time. Other nodes can be explored as hypothetical changes. Export includes the head SHA and excluded paths.
 
-The local Vite middleware reads public metadata and blobs through api.github.com without credentials, checkout or execution. A static dist-only host cannot serve this endpoint. Keep this preview local. Each scan costs four API requests plus one per source. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. Head-only paths cannot show old callers of deleted or renamed files. Skipped paths are listed if at least one change is supported. No combined PR score.
+The local Vite middleware reads public metadata and blobs through api.github.com without credentials, checkout or execution. A static dist-only host cannot serve this endpoint. Keep this preview local. Each scan costs four API requests plus one per source. GitHub rate limits apply. Limits include 100 changed paths, 40 JS/TS sources, 250 KB per file, 1.5 MB total, 2 MB tree response and 45 seconds for requests. Head-only paths cannot show old callers of deleted or renamed files. Skipped paths are listed if at least one change is supported. The graph follows the focused file while scoring combines supported changes.
 
 Run npm test for offline fixtures. Set LIVE_PR=1 for the optional live example check with npm run smoke after building (Edge and network required).
+
+## Deployment review score v1
+
+The local score covers one selection. For a PR, the score covers supported changes together while paths in the graph remain per focus. In impact.json use risk.roots for the scope. Each production root is traversed independently. Count each downstream production caller once, excluding changed files. Depth is the largest shortest distance from any root to an unchanged production caller.
+
+| Signal | Points | Cap |
+|---|---|---|
+| Unique production callers | 5 each | 25 |
+| Depth | 5 per hop | 15 |
+| Production changes beyond the first | 5 each | 15 |
+| Production roots without a reachable test | 10 each | 20 |
+| Sensitive changed or affected production path | 15 once | 15 |
+| Any scan warning or skipped change | 10 once | 10 |
+
+Low 0–24, Moderate 25–49, High 50–74, Critical 75–100. These are initial design choices for review prioritization. They have no statistical calibration. Zero means no rule fired. It does not authorize release. Inspect excluded paths manually. A missing edge or misclassified test can hide risk. Static reachability cannot establish assertions or coverage.
+
+Tests include test/spec basenames or suffixes and __tests__ directories. Sensitive tokens include auth, authentication, payment(s), billing, permission(s), checkout and refund(s) delimited by slash, underscore, dot or hyphen. Review these defaults against the project domain before use.

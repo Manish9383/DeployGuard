@@ -26,3 +26,15 @@ p,details{margin:18px 0}section p{padding:0 18px}summary{cursor:pointer}[role=al
 .github input{font:14px Consolas,monospace;flex:1 1 320px;min-width:0;background:#0b111a;color:#d0dfef;border:1px solid #364759;padding:11px;border-radius:7px}
 .changes div,.changes details{width:100%;color:#a7bdd0}.changes button{overflow-wrap:anywhere;min-width:0;display:block;font:13px Consolas,monospace}
 .changes [aria-pressed=true]{border-color:#5be3be;color:#5be3be}button:disabled{opacity:.6;cursor:wait}
+.risk{--accent:#5be3be;display:grid;grid-template-columns:240px 1fr;gap:18px;padding:20px;margin-bottom:18px}
+.risk.Moderate{--accent:#f3c572}.risk.High{--accent:#ff9867}.risk.Critical{--accent:#ff8096}
+.rating strong{display:inline;font:700 36px "Segoe UI";color:var(--accent)}.rating span{color:var(--accent);margin-left:10px;font-weight:700}
+.rating progress{width:100%;accent-color:var(--accent);height:10px}
+.factors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.factors b{font-size:15px;float:right;width:auto;color:var(--accent)}
+.factors>div{padding-left:14px;border-left:1px solid #304052}
+.factors>div>div:last-child,.rating>div:last-child{font-size:12px;color:#aabdd2}
+.risk details{margin:0;grid-column:1/-1;overflow-wrap:anywhere}
+.risk details summary{color:#d4e1f0}
+@media(max-width:900px){.risk{grid-template-columns:100%}.factors{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.factors{grid-template-columns:1fr}.risk{padding:14px}}
