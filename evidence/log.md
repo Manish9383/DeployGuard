@@ -47,3 +47,11 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 - c52e341 adds src/github.js, Vite middleware, React controls, export metadata, six offline tests and an optional browser check. Chose bounded read-only PR scans, no tokens or source execution. See README for caps and head-only limitations.
 - Sandbox DNS failed. Approved live API scan of https://github.com/sindresorhus/is/pull/217 at b2aad3746284ce988e777f471e6e7d6c4546e86f found 4 sources, 2 supported changes and 0 warnings. No third-party code committed.
 - Corrected CSS accidentally written into a test file and used createRequire for Vite config after dynamic require failed. npm test passed 17/17. npm run build passed with library directive warnings. LIVE_PR=1 node checks/browser.cjs passed in Edge, including selection of test/test.ts and preservation after invalid URL. No remote git writes, hosted CI or deployment.
+
+## 006 · 2026-12-30 · Plan, Build, Test, Review, Document
+
+12:26:52 to 12:28:51 +05:30. User requested deployment scoring with explanations and ongoing evidence. Codex (GPT-6 based, exact model selection, effort and token counts unavailable) used PowerShell, Git, Node tests, Vite, Playwright and a read-only GitHub scan. Explained scope, duplicate handling, limitations and results in chat.
+
+- b8a1ce2 adds web/risk.mjs, dashboard breakdown, actions, export, documentation and tests. Chose deterministic v1 rules so reviewers can reproduce points. Combined supported PR changes, deduplicated production callers, kept graph per focus. Thresholds and filename rules are uncalibrated.
+- npm test 23/23 including six new scoring cases. npm run build passed with library directive warnings. LIVE_PR=1 node checks/browser.cjs passed in Edge. Payment 40 (15 callers + 10 depth + 15 sensitive), profile 10, partial fixture 20, payment export 40. Public sindresorhus/is#217 at b2aad37462 stayed 0 after focus change. No rule fired for the single production change with a linked test. This provides no guarantee of safety.
+- Localhost sandbox check timed out. Approved direct check confirmed port 4175 serves the rebuilt JS. No deployment or remote writes.
