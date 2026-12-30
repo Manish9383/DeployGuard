@@ -73,6 +73,7 @@ async function run(){
     const headers={"access-control-allow-origin":"*","access-control-expose-headers":"Retry-After","Retry-After":"20"}
     if(quota)return route.fulfill({status:429,headers,json:{}})
     let json={base:{sha:base},head:{sha:head},changed_files:1}
+    if(url.includes("/commits?"))json=[{sha:head}]
     if(url.includes("/files?"))json=[{filename:"pay.ts",status:"modified"}]
     if(url.includes("/compare/"))json={merge_base_commit:{sha:base}}
     if(url.includes("/trees/"))json={tree:[
@@ -94,7 +95,52 @@ async function run(){
   await page.getByText("Analyze PR").click()
   await page.getByText(/Retry in 20 seconds/).waitFor()
   assert.equal(await page.locator(".finding").count(),1)
-  const upload=data=>page.locator("input[type=file]").setInputFiles({name:"scan.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))})
+  quota=false
+  await page.getByRole("button",{name:"Repository",exact:true}).click()
+  await page.locator("#repository").fill("https://github.com/demo/checkout")
+  await page.getByText("Analyze repository").click()
+  await page.getByText(/Default branch/).waitFor()
+  assert.equal(await page.locator("select").inputValue(),"pay.ts")
+  assert.equal(await page.locator(".finding").count(),0)
+  await page.getByText("Explore all modules").click()
+  await page.getByLabel("Filter modules").fill("use")
+  await page.locator(".inventory button").click()
+  assert.equal(await page.locator("select").inputValue(),"use.ts")
+  await page.getByRole("button",{name:"Local project"}).click()
+  const requests=[]
+  page.context().on("request",r=>requests.push(r.url()))
+  const choosing=page.waitForEvent("filechooser")
+  await page.getByRole("button",{name:"Choose folder"}).click()
+  const chooser=await choosing
+  if(process.platform==="linux"){
+    // Hosted Chrome stalls when Playwright enumerates directories. Supply the same
+    // browser File objects after confirming the visible button opens the chooser.
+    const fs=require("node:fs")
+    const entries=fs.readdirSync("examples/checkout").map(name=>[name,fs.readFileSync("examples/checkout/"+name,"utf8")])
+    await chooser.element().evaluate((input,entries)=>{
+      const items=new DataTransfer()
+      for(const [name,text] of entries){
+        const file=new File([text],name)
+        Object.defineProperty(file,"webkitRelativePath",{value:"checkout/"+name})
+        items.items.add(file)
+      }
+      input.files=items.files
+      input.dispatchEvent(new Event("change",{bubbles:true}))
+    },entries)
+  }else{
+    await chooser.setFiles(require("path").resolve("examples/checkout"),{timeout:20000})
+  }
+  await page.getByText(/Local folder/).waitFor()
+  assert.deepEqual(await counts(),["5","3","2"])
+  assert.deepEqual(requests,[])
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),375)
+  const downloadLocal=page.waitForEvent("download")
+  await page.getByText("Export report").click()
+  const local=JSON.parse(require("fs").readFileSync(await (await downloadLocal).path()))
+  assert.equal(local.mode,"local")
+  assert.equal(local.focus,"payment.ts")
+  assert.deepEqual(local.graph["checkout.ts"],["payment.ts"])
+  const upload=data=>page.locator("input[accept='.json']").setInputFiles({name:"scan.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))})
   await upload({name:"example",graph:{"a.ts":[]},warnings:[{file:"a.ts",line:1,reason:"Unresolved: ./x"}]})
   await page.getByText(/Partial results/).waitFor()
   assert.equal(await points(),"20");await upload({})

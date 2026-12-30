@@ -1,4 +1,4 @@
-import {scanPR} from "./scan"
+import {scanProject,type Mode} from "./scan"
 import React,{useRef,useState} from "react"
 import {createRoot} from "react-dom/client"
 import {ReactFlow,Background,Controls,Position,MarkerType} from "@xyflow/react"
@@ -58,17 +58,40 @@ function App(){
  const [pr,setPr]=useState<Pull|null>(null)
  const [url,setUrl]=useState("https://github.com/sindresorhus/is/pull/217")
  const [busy,setBusy]=useState(false)
- async function inspect(){
+ const [mode,setMode]=useState<Mode>("pr")
+ const [repo,setRepo]=useState("https://github.com/sindresorhus/is")
+ const folderInput=useRef<HTMLInputElement>(null)
+ const [snapshot,setSnapshot]=useState<{mode:"repository"|"local",sha?:string,cached?:boolean}|null>(null)
+ const [filter,setFilter]=useState("")
+ async function inspect(files?:File[]){
+   if(busy)return
    setBusy(true);setError("")
    try{
-     const result=await scanPR(url.trim())
-     if(result.changed.length){
+     if(mode==="pr"){
+       const result:Pull=await scanProject({mode,url:url.trim()})
+       if(result.changed.length){
+         load(validate(result))
+         select(result.changed[0])
+       }
+       setSnapshot(null)
+       setPr(result)
+     }else{
+       const result=await scanProject(mode==="local"?{mode,files:files??[]}:{mode,url:repo.trim()})
        load(validate(result))
-       select(result.changed[0])
+       setSnapshot({mode,sha:result.sha,cached:result.cached})
+       const incoming=new Map<string,number>()
+       const production=new Map<string,number>()
+       for(const [name,deps] of Object.entries(result.graph as Graph)){
+         for(const dep of deps){
+           incoming.set(dep,(incoming.get(dep)??0)+1)
+           if(!test(name))production.set(dep,(production.get(dep)??0)+1)
+         }
+       }
+       const ordered=Object.keys(result.graph).sort((a,b)=>
+         Number(test(a))-Number(test(b))||(incoming.get(b)??0)-(incoming.get(a)??0)||(production.get(b)??0)-(production.get(a)??0)||a.localeCompare(b))
+       select(ordered[0])
      }
-     setPr(result)
-     setError("")
-   }catch(e){setError((e instanceof Error?e.message:"GitHub unavailable.")+" Previous scan retained.")}
+   }catch(e){setError((e instanceof Error?e.message:"Analysis failed.")+" Previous scan retained.")}
    finally{setBusy(false)}
  }
  const [scan,setScan]=useState<Scan>(sample)
@@ -76,10 +99,16 @@ function App(){
  const [error,setError]=useState("")
  const input=useRef<HTMLInputElement>(null)
  const keys=Object.keys(scan.graph)
+ const incoming=React.useMemo(()=>{
+   const index=new Map<string,string[]>()
+   for(const name of keys)index.set(name,[])
+   for(const [caller,deps] of Object.entries(scan.graph))for(const dep of deps)index.get(dep)?.push(caller)
+   return index
+ },[scan])
  const risk=React.useMemo(()=>assess(scan.graph,pr?.changed??[file],scan.warnings.length,pr?.skipped.length??0,window.deployImpact),[scan,pr,file])
  const only=pr&&pr.changed.length===0
  const comparison=pr?.comparison??(scan===demo?demo.comparison:undefined)
- const scope=pr?"Supported PR changes":"Selected file"
+ const scope=pr?"Supported PR changes":snapshot?"Hypothetical file change":"Selected file"
  const paths=React.useMemo(()=>window.deployImpact(scan.graph,file),[scan,file])
  const tests=paths.filter(p=>test(end(p)))
  const callers=paths.filter(p=>!test(end(p)))
@@ -94,7 +123,7 @@ function App(){
  const edges=tree.slice(1).map(p=>({id:end(p),source:p[p.length-2],target:end(p),
    style:{stroke:colors[kind(p)],strokeWidth:2.1},markerEnd:{type:MarkerType.ArrowClosed,color:colors[kind(p)]}}))
  function load(s:Scan){
-   setPr(null);setScan(s);select(Object.hasOwn(s.graph,"payment.ts")?"payment.ts":Object.keys(s.graph)[0]);setError("")
+   setSnapshot(null);setFilter("");setPr(null);setScan(s);select(Object.hasOwn(s.graph,"payment.ts")?"payment.ts":Object.keys(s.graph)[0]);setError("")
  }
  async function open(f:File){
    try{
@@ -104,7 +133,7 @@ function App(){
  }
  function download(){
    const link=document.createElement("a")
-   link.href=URL.createObjectURL(new Blob([JSON.stringify(only?pr:{comparison,ancestor:pr?.ancestor,project:scan.name,risk:{...risk,scope},commit:pr?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(only?pr:{comparison,ancestor:pr?.ancestor,project:scan.name,risk:{...risk,scope},mode:pr?"pr":snapshot?.mode??"scan",graph:snapshot?scan.graph:undefined,commit:pr?.sha??snapshot?.sha,prChanges:pr?.changed,skipped:pr?.skipped,changed:!snapshot?file:undefined,focus:file,paths,tests:tests.map(end),warnings:scan.warnings},null,2)]))
    link.download="impact.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  function list(label:string,rows:string[][]){
@@ -123,11 +152,35 @@ function App(){
  <div className="crumb"><GitBranch/>{pr?.name??scan.name} · {Object.keys(pr?.graph??scan.graph).length} files
  {(scan===sample||scan===demo)&&!pr&&<span>Demo project</span>}</div></div>
  <button onClick={download}><Download/>Export report</button></div>
- <form className="github" onSubmit={e=>{e.preventDefault();inspect()}}>
- <label htmlFor="pr"><GitPullRequest/><input id="pr" aria-label="Public GitHub pull request URL" value={url} required disabled={busy} onChange={e=>setUrl(e.target.value)}/></label>
- <button className="primary" disabled={busy}>{busy?"Scanning…":"Analyze PR"}<ArrowRight/></button>
- <button type="button" disabled={busy} onClick={()=>load(demo)}><GitCompareArrows/>Offline comparison</button>
- </form>
+ <div className="modes" role="group" aria-label="Analysis mode">
+ {(["repository","pr","local"] as const).map(m=><button key={m} disabled={busy} aria-pressed={mode===m}
+ onClick={()=>{setMode(m);setError("")}}>
+ {m==="repository"?<><GitBranch/>Repository</>:m==="pr"?<><GitPullRequest/>Pull request</>:<><FolderOpen/>Local project</>}
+ </button>)}
+ </div>
+ {mode==="local"?<div className="picker">
+ <div><strong>Choose a JavaScript or TypeScript folder</strong>
+ <div>Source stays in this browser. Up to 500 files, 500 KB each and 5 MB total.</div></div>
+ <input hidden type="file" multiple {...{webkitdirectory:""}} ref={folderInput} onChange={e=>{
+    const files=Array.from(e.target.files??[]);e.target.value=""
+    if(files.length)inspect(files)
+ }}/>
+ <button disabled={busy} className="primary" onClick={()=>folderInput.current?.click()}><FolderOpen/>{busy?"Reading…":"Choose folder"}</button>
+ </div>:<form className="github" onSubmit={e=>{e.preventDefault();inspect()}}>
+ {mode==="pr"?<label><GitPullRequest/><input id="pr" aria-label="Public GitHub pull request URL" value={url} required disabled={busy} onChange={e=>setUrl(e.target.value)}/></label>:
+ <label><GitBranch/><input id="repository" aria-label="Public GitHub repository URL" value={repo} required disabled={busy} onChange={e=>setRepo(e.target.value)}/></label>}
+ <button className="primary" disabled={busy}>{busy?"Scanning…":mode==="pr"?"Analyze PR":"Analyze repository"}<ArrowRight/></button>
+ {mode==="pr"&&<button type="button" disabled={busy} onClick={()=>load(demo)}><GitCompareArrows/>Offline comparison</button>}
+ </form>}
+ {snapshot&&<section className="inventory">
+ <div className="source" role="status">{snapshot.mode==="local"?"Local folder":"Default branch · "+snapshot.sha?.slice(0,10)+(snapshot.cached?" · cached":"")} · {keys.length} modules · {Object.values(scan.graph).flat().length} import links</div>
+ <details><summary>Explore all modules</summary>
+ <input type="search" aria-label="Filter modules" placeholder="Filter by path" value={filter} onChange={e=>setFilter(e.target.value)}/>
+ <div className="scroll"><table><thead><tr><th>Focus file</th><th>Imports</th><th>Direct callers</th></tr></thead>
+ <tbody>{keys.filter(k=>k.toLowerCase().includes(filter.toLowerCase())).map(k=><tr key={k}><td>
+ <button aria-pressed={k===file} onClick={()=>select(k)}>{k}</button></td>
+ <td>{scan.graph[k].join(", ")||"—"}</td><td>{incoming.get(k)?.join(", ")||"—"}</td></tr>)}</tbody></table></div>
+ </details></section>}
  {pr&&<section className="changes"><div>{pr.cached?"Cached · ":""}{new Date(pr.scanned).toLocaleString()} · Merge base {pr.ancestor.slice(0,10)} → PR head · <code title={pr.sha}>{pr.sha.slice(0,10)}</code> · {pr.changed.length} supported changes · review one at a time</div>
  {pr.changed.map(f=><button key={f} aria-pressed={file===f} onClick={()=>select(f)}>{f}</button>)}
  {pr.skipped.length>0&&<details><summary>{pr.skipped.length} changes excluded</summary>{pr.skipped.map(s=><p key={s}>{s}</p>)}</details>}</section>}
@@ -137,7 +190,7 @@ function App(){
  {!!scan.warnings.length&&<details open><summary>Partial results · {scan.warnings.length} warnings</summary>
  {scan.warnings.map((w,i)=><p key={i}>{w.file}:{w.line} {w.reason}</p>)}</details>}
  <div className="stats">
- <label><FileCode2/><span>{pr?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></span><ChevronDown/></label>
+ <label><FileCode2/><span>{pr||snapshot?"Focus file":"Changed file"}<select value={file} onChange={e=>select(e.target.value)}>{keys.map(k=><option key={k}>{k}</option>)}</select></span><ChevronDown/></label>
  <div><Files/><span>Affected files<b>{paths.length}</b></span></div>
  <div><Network/><span>Production callers<b>{callers.length}</b></span></div>
  <div><FlaskConical/><span>Tests to run<b>{tests.length}</b></span></div>
