@@ -1,6 +1,18 @@
 # DeployGuard
 
-Which callers and tests should I check if I change payment.ts? A reviewer needs the chain of imports behind each suggestion.
+DeployGuard traces JavaScript and TypeScript dependencies, compares revisions and suggests tests for code review. Inspect the graph in the browser or read the [sample Actions report](evidence/review-example.md). Scores are advisory.
+
+## Quick start
+
+With Node.js 22 and Git installed, run these commands in the repository root.
+
+    npm ci --ignore-scripts
+    npm test
+    npm run dev
+
+Open the printed local URL and choose **Offline comparison** to see two callers that still use an older payment signature. No GitHub login is needed for the example.
+
+[Reviewer workflow](.github/workflows/review.yml) · [Project evidence](evidence/log.md) · [Agent instructions](AGENTS.md)
 
 ## Day 1 scope
 
@@ -85,4 +97,4 @@ Install the workflow and reviewer on the base branch before opening a review PR.
 
 The job checks out full history, switches to the base SHA for the reviewer and dependencies, and reads merge-base and head blobs as data. No REST quota or API key is needed. Only committed regular JS/TS sources are compared, including JSX, TSX, CJS, MJS, CTS and MTS. Generated and vendor directories are excluded. Maximum 500 sources per revision, 500 KB each, 5 MB combined per revision. CommonJS matching is syntactic. Non-code imports may appear as warnings.
 
-After npm ci --ignore-scripts, run npm run review -- b8a1ce2 60be416 to reproduce the [local example](evidence/review-example.md). Replace those refs with a target and proposed revision. Defaults are HEAD~1 and HEAD. The command prints Markdown and replaces deployguard-review.json. Under Actions it appends Markdown to GITHUB_STEP_SUMMARY. The JSON includes full findings. Recommendations do not mean tests ran.
+After npm ci --ignore-scripts, run npm run review -- 55093b0 a9752ca to reproduce the [local example](evidence/review-example.md). Replace those refs with a target and proposed revision. Defaults are HEAD~1 and HEAD. The command prints Markdown and replaces deployguard-review.json. Under Actions it appends Markdown to GITHUB_STEP_SUMMARY. The JSON includes full findings. Recommendations do not mean tests ran.

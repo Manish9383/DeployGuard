@@ -14,9 +14,9 @@ Workshop reported as 27 December (2026 inferred from device date). First environ
 
 Continuation of the same request and model context as 001. Codex used PowerShell, Git, file editing, Node syntax validation and automated tests. Local clock observations 11:55:39–11:56:12 +05:30 during implementation. No separate user prompt.
 
-- afa5107 — scope, agent instructions and evidence baseline.
-- cb59605 — reverse traversal and five regression tests. Initial npm test failed because Node rejected --test-isolation=none. Removed unnecessary option. npm test with node --test passed 5/5 (fixture, cycle/duplicates, shortest path, isolated module, unknown module).
-- 5ddb9f7 — offline demo, run instructions and CI definition. node --check public/app.js passed. Browser rendering and hosted CI pending. No deployment or independent review claimed.
+- 01b9ac0 — scope, agent instructions and evidence baseline.
+- 53c6c37 — reverse traversal and five regression tests. Initial npm test failed because Node rejected --test-isolation=none. Removed unnecessary option. npm test with node --test passed 5/5 (fixture, cycle/duplicates, shortest path, isolated module, unknown module).
+- 9afe983 — offline demo, run instructions and CI definition. node --check public/app.js passed. Browser rendering and hosted CI pending. No deployment or independent review claimed.
 - Next: verify payment and profile cases manually, then replace manual graph with parsed imports.
 
 ## Future session record
@@ -27,7 +27,7 @@ Date/time and timezone | stage | request and response summary | redacted transcr
 
 Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, code the next milestone, explain each step and maintain evidence. Earlier exchange covered VS Code integration. User chose desktop. Codex (GPT-6 based, exact selection, effort and token counts unavailable) used PowerShell, npm, Git, file edits and Node tests.
 
-- Commit 5e766a5 adds src/analyze.js, src/cli.js, seven examples, tests, dependency lock, README and CI install step. Chose TypeScript syntax trees to distinguish declarations from comments without executing files. Reused Day 1 traversal. Updated progress in chat.
+- Commit 9d8d38a adds src/analyze.js, src/cli.js, seven examples, tests, dependency lock, README and CI install step. Chose TypeScript syntax trees to distinguish declarations from comments without executing files. Reused Day 1 traversal. Updated progress in chat.
 - Sandbox registry DNS failed (ENOTFOUND). Approved network retry installed TypeScript 5.9.3 with lifecycle scripts disabled. Reviewed extension fallback and anchored replacement to the filename suffix.
 - node src/cli.js examples/checkout payment.ts returned 5 affected including 2 tests. npm test passed 11/11. Exact graph matched manual baseline. Verified isolated and unknown file handling, syntax and resolution diagnostics, ignored comments and index resolution.
 - CLI only. Browser still uses manual graph. Dynamic loading and aliases unsupported. Hosted CI unverified. Next: connect parsed data to the UI and check it against both sample cases.
@@ -36,7 +36,7 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 
 12:09:20 to 12:15:23 +05:30. User requested dashboard, step-by-step explanations and evidence. Codex (GPT-6 based, exact selection, effort and tokens unavailable) used PowerShell, npm, TypeScript, Git and Playwright with Edge. Progress covered JSON transfer, graph and browser checks.
 
-- 725bc78 implements web/main.tsx, web/style.css, src/report.js and checks/browser.cjs. React Flow for pan, zoom and focus. Shared traversal with CLI. Build-time sample and local scan import avoid uploading source. Added CI build.
+- b90679a implements web/main.tsx, web/style.css, src/report.js and checks/browser.cjs. React Flow for pan, zoom and focus. Shared traversal with CLI. Build-time sample and local scan import avoid uploading source. Added CI build.
 - Sandbox npm DNS failed. Approved retry installed dependencies. npm run build passed (Vite ignored library use-client directives), npm test passed 11/11. Edge closed on sandbox launch. Approved headless retry of node checks/browser.cjs passed. Checked 6 nodes, 5 affected / 3 production / 2 tests, report download, profile zero state, 375px width, navigation, warnings and invalid scan retention. Fixed PowerShell interpolation error before saving log.
 - Hosted CI, deployment, GitHub integration and large graph usability unverified. See README for caps.
 
@@ -44,7 +44,7 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 
 12:19:42 to 12:22:32 +05:30. User requested GitHub integration, staged explanations and evidence. Codex (GPT-6 based, exact model selection, reasoning effort and tokens unavailable) used PowerShell, Git, Node, GitHub REST, Vite and Edge via Playwright. Progress covered public PR scope, commit pinning, verification and build repair.
 
-- c52e341 adds src/github.js, Vite middleware, React controls, export metadata, six offline tests and an optional browser check. Chose bounded read-only PR scans, no tokens or source execution. See README for caps and head-only limitations.
+- 5770afd adds src/github.js, Vite middleware, React controls, export metadata, six offline tests and an optional browser check. Chose bounded read-only PR scans, no tokens or source execution. See README for caps and head-only limitations.
 - Sandbox DNS failed. Approved live API scan of https://github.com/sindresorhus/is/pull/217 at b2aad3746284ce988e777f471e6e7d6c4546e86f found 4 sources, 2 supported changes and 0 warnings. No third-party code committed.
 - Corrected CSS accidentally written into a test file and used createRequire for Vite config after dynamic require failed. npm test passed 17/17. npm run build passed with library directive warnings. LIVE_PR=1 node checks/browser.cjs passed in Edge, including selection of test/test.ts and preservation after invalid URL. No remote git writes, hosted CI or deployment.
 
@@ -52,7 +52,7 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 
 12:26:52 to 12:28:51 +05:30. User requested deployment scoring with explanations and ongoing evidence. Codex (GPT-6 based, exact model selection, effort and token counts unavailable) used PowerShell, Git, Node tests, Vite, Playwright and a read-only GitHub scan. Explained scope, duplicate handling, limitations and results in chat.
 
-- b8a1ce2 adds web/risk.mjs, dashboard breakdown, actions, export, documentation and tests. Chose deterministic v1 rules so reviewers can reproduce points. Combined supported PR changes, deduplicated production callers, kept graph per focus. Thresholds and filename rules are uncalibrated.
+- 55093b0 adds web/risk.mjs, dashboard breakdown, actions, export, documentation and tests. Chose deterministic v1 rules so reviewers can reproduce points. Combined supported PR changes, deduplicated production callers, kept graph per focus. Thresholds and filename rules are uncalibrated.
 - npm test 23/23 including six new scoring cases. npm run build passed with library directive warnings. LIVE_PR=1 node checks/browser.cjs passed in Edge. Payment 40 (15 callers + 10 depth + 15 sensitive), profile 10, partial fixture 20, payment export 40. Public sindresorhus/is#217 at b2aad37462 stayed 0 after focus change. No rule fired for the single production change with a linked test. This provides no guarantee of safety.
 - Localhost sandbox check timed out. Approved direct check confirmed port 4175 serves the rebuilt JS. No deployment or remote writes.
 
@@ -61,13 +61,17 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 12:34:08 to 12:37:23 +05:30. User reported ambiguous GitHub denial and requested before/after analysis, explanations and evidence. GPT-6 based Codex, exact effort, model selection and tokens unavailable. Tools: PowerShell, Node/TypeScript, Vite, Git, Edge and public quota API. Shared cause, comparison scope, example errors and verification in chat.
 
 - Sandbox DNS failed. Approved public rate_limit check showed 60 used, 0 remaining and reset epoch 1798616992 (13:19:52 IST). Earlier live checks contributed. No live two-revision success claimed.
-- 6754b5d adds merge-base vs head comparison, offline synthetic example, terminal folder comparison, report export, 10-minute cache, shared blob retrieval and differentiated denial messages. Static diagnostic rules and limitations documented in README. Risk v1 unchanged.
+- 9b633e4 adds merge-base vs head comparison, offline synthetic example, terminal folder comparison, report export, 10-minute cache, shared blob retrieval and differentiated denial messages. Static diagnostic rules and limitations documented in README. Risk v1 unchanged.
 - npm test 30/30 and npm run build passed with library directive warnings. Edge checks passed offline, including two TS2554 diagnostics, exported comparison, 375px width and simulated quota error preserving results. Identical folder CLI check returned no issues or changes. New local preview port 4176. Live PR comparison pending quota reset. No public deployment.
 
 ## 008 · 2026-12-30 · Automate, Review, Test, Document
 
 12:39:33 to 12:42:30 +05:30. User requested step-by-step automated PR review with GitHub Actions and evidence. GPT-6 based Codex, exact model selection, effort and tokens unavailable. Used PowerShell, Git, Node tests, PyYAML, Vite and GitHub documentation. Explained read-only design, local validation and CommonJS gap in chat.
 
-- 5ff63ee adds review workflow, Git revision reader, Markdown summary, JSON artifact, CommonJS literal detection and tests. Reviewer runs from base commit. No API key, PR comment or risk threshold gate.
-- Replayed b8a1ce2 to 60be416 locally with GITHUB_STEP_SUMMARY. Verified revision IDs and score match JSON. [Example summary](review-example.md) covers eight sources, two test suggestions, zero new tracked diagnostics, three unresolved asset imports and 45/100. Literal require detection uncovered five former missing caller links for src/compare.js. Files without linked tests fell from six to four. The 20-point cap kept the score stable.
+- e224c6e adds review workflow, Git revision reader, Markdown summary, JSON artifact, CommonJS literal detection and tests. Reviewer runs from base commit. No API key, PR comment or risk threshold gate.
+- Replayed 55093b0 to a9752ca locally with GITHUB_STEP_SUMMARY. Verified revision IDs and score match JSON. [Example summary](review-example.md) covers eight sources, two test suggestions, zero new tracked diagnostics, three unresolved asset imports and 45/100. Literal require detection uncovered five former missing caller links for src/compare.js. Files without linked tests fell from six to four. The 20-point cap kept the score stable.
 - 35/35 tests passed. npm run build passed with library directive warnings. PyYAML checked workflow structure, read permission and trigger. No configured remote, so no hosted run, artifact upload or PR created. Record the first run URL after publication.
+
+## 009 · 2026-12-30 · Publication preparation
+
+Start 12:45:12 +05:30. User requested GitHub publication and verification via a real PR. Codex used Git, GitHub CLI and PowerShell. Exact effort and token counts unavailable. Initial checks found no remote and no authenticated CLI session. Inspected tracked filenames and scanned all 16 revisions for common credential patterns. No matches. Replaced private author and committer email metadata with GitHub no-reply metadata for publication, preserving timestamps, messages and file trees. Original history retained locally. Updated revision references in the evidence and README.
