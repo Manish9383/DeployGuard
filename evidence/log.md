@@ -22,3 +22,12 @@ Continuation of the same request and model context as 001. Codex used PowerShell
 ## Future session record
 
 Date/time and timezone | stage | request and response summary | redacted transcript reference | visible model, effort and why | available usage metrics | capability and purpose | changed files and commit | command and result | failures and fix | remaining limitations.
+
+## 003 · 2026-12-30 · Build, Test, Review, Document, Automate
+
+Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, code the next milestone, explain each step and maintain evidence. Earlier exchange covered VS Code integration. User chose desktop. Codex (GPT-6 based, exact selection, effort and token counts unavailable) used PowerShell, npm, Git, file edits and Node tests.
+
+- Commit 5e766a5 adds src/analyze.js, src/cli.js, seven examples, tests, dependency lock, README and CI install step. Chose TypeScript syntax trees to distinguish declarations from comments without executing files. Reused Day 1 traversal. Updated progress in chat.
+- Sandbox registry DNS failed (ENOTFOUND). Approved network retry installed TypeScript 5.9.3 with lifecycle scripts disabled. Reviewed extension fallback and anchored replacement to the filename suffix.
+- node src/cli.js examples/checkout payment.ts returned 5 affected including 2 tests. npm test passed 11/11. Exact graph matched manual baseline. Verified isolated and unknown file handling, syntax and resolution diagnostics, ignored comments and index resolution.
+- CLI only. Browser still uses manual graph. Dynamic loading and aliases unsupported. Hosted CI unverified. Next: connect parsed data to the UI and check it against both sample cases.
