@@ -39,3 +39,11 @@ Local observations 12:00:06 to 12:02:37 +05:30. User asked to continue here, cod
 - 725bc78 implements web/main.tsx, web/style.css, src/report.js and checks/browser.cjs. React Flow for pan, zoom and focus. Shared traversal with CLI. Build-time sample and local scan import avoid uploading source. Added CI build.
 - Sandbox npm DNS failed. Approved retry installed dependencies. npm run build passed (Vite ignored library use-client directives), npm test passed 11/11. Edge closed on sandbox launch. Approved headless retry of node checks/browser.cjs passed. Checked 6 nodes, 5 affected / 3 production / 2 tests, report download, profile zero state, 375px width, navigation, warnings and invalid scan retention. Fixed PowerShell interpolation error before saving log.
 - Hosted CI, deployment, GitHub integration and large graph usability unverified. See README for caps.
+
+## 005 · 2026-12-30 · Plan, Build, Test, Review, Document
+
+12:19:42 to 12:22:32 +05:30. User requested GitHub integration, staged explanations and evidence. Codex (GPT-6 based, exact model selection, reasoning effort and tokens unavailable) used PowerShell, Git, Node, GitHub REST, Vite and Edge via Playwright. Progress covered public PR scope, commit pinning, verification and build repair.
+
+- c52e341 adds src/github.js, Vite middleware, React controls, export metadata, six offline tests and an optional browser check. Chose bounded read-only PR scans, no tokens or source execution. See README for caps and head-only limitations.
+- Sandbox DNS failed. Approved live API scan of https://github.com/sindresorhus/is/pull/217 at b2aad3746284ce988e777f471e6e7d6c4546e86f found 4 sources, 2 supported changes and 0 warnings. No third-party code committed.
+- Corrected CSS accidentally written into a test file and used createRequire for Vite config after dynamic require failed. npm test passed 17/17. npm run build passed with library directive warnings. LIVE_PR=1 node checks/browser.cjs passed in Edge, including selection of test/test.ts and preservation after invalid URL. No remote git writes, hosted CI or deployment.
